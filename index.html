@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexra.Ai - turn streams into clips</title>
+<meta name="claude:search" content="Nexra.Ai is a stream clip maker. Drop in a recording, it finds the loud moments, adds captions and facecam layouts, and saves vertical clips. White page with black accents and four plans.">
+<meta name="description" content="Turn your stream recordings into captioned vertical clips, right in your browser.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:#0a0a0a;font:16px/1.55 Inter,system-ui,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.1;margin:0}
+h2{font-size:2rem;margin-bottom:8px}
+.dim{color:#666}
+section{scroll-margin-top:70px}
+#ytForm{scroll-margin-top:130px}
+section.wrap,#features{padding-top:56px;padding-bottom:56px}
+button,select,input[type=text],.btn{font:inherit;color:#0a0a0a;background:#fff;border:1px solid #d9d9d9;border-radius:10px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+input[type=text]{cursor:text;width:100%}
+button:hover:not(:disabled),.btn:hover{border-color:#0a0a0a}
+.dark{background:#0a0a0a;border-color:#0a0a0a;color:#fff;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+input[type=range],progress{width:100%;accent-color:#0a0a0a}
+[hidden]{display:none!important}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.card{border:1px solid #e6e6e6;border-radius:18px;padding:22px;background:#fff}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid #eee;position:sticky;top:0;background:#fff;z-index:5}
+header .wrap{display:flex;gap:20px;align-items:center;min-height:64px}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.04em;margin-right:auto}
+header a{text-decoration:none;font-weight:500}
+#planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600}
+@media(max-width:620px){header nav.row{display:none}}
+</style>
+<header><div class="wrap"><span class="logo">Nexra.Ai</span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><span id="planTag">Free plan</span></div></header>
+<style>
+#side{position:fixed;left:14px;top:84px;width:190px;max-height:calc(100vh - 110px);overflow:auto;z-index:4;border:1px solid #e6e6e6;border-radius:16px;padding:10px;background:#fff}
+#side strong{display:block;padding:4px 10px 8px}
+#side a{display:block;padding:7px 10px;border-radius:9px;text-decoration:none;font-size:.95rem}
+#side a:hover,#side a:focus-visible{background:#0a0a0a;color:#fff}
+#side small{display:block;color:#888;font-size:.75rem}
+@media(min-width:1101px){body{padding-left:216px}body>header{margin-left:-216px}}
+@media(max-width:1100px){#side{position:static;width:auto;display:flex;overflow-x:auto;margin:10px 12px;gap:4px}#side strong,#side small{display:none}#side a{white-space:nowrap}}
+</style>
+<nav id="side" aria-label="What Nexra.Ai can do"><strong>What it can do</strong>
+<a href="#studio">Find highlights<small>Free</small></a>
+<a href="#studio">Make vertical clips<small>Free</small></a>
+<a href="#ytForm">YouTube download help<small>Free</small></a>
+<a href="#studio">Auto captions<small>1 free, then Base</small></a>
+<a href="#studio">Facecam layout<small>Pro and Max</small></a>
+<a href="#studio">Hook titles<small>Pro and Max</small></a>
+<a href="#studio">Save all clips<small>Pro and Max</small></a>
+<a href="#pricing">Plans and pricing</a>
+<a href="#chat" id="sideAsk">Ask a question</a>
+</nav>
+
+<style>
+.hero{text-align:center;padding:76px 20px 48px}
+.hero h1{font-size:clamp(2.4rem,7vw,4.4rem);font-weight:800}
+.hero h1 span{white-space:nowrap;background:#0a0a0a;color:#fff;padding:0 .18em;border-radius:12px}
+.hero p{max-width:560px;margin:20px auto 28px;font-size:1.15rem}
+</style>
+<section class="hero wrap">
+<h1>Turn your streams into <span>short clips.</span></h1>
+<p class="dim">Add your stream recording. Nexra.Ai finds the most energetic moments and turns them into vertical videos for TikTok and YouTube Shorts. Your video stays on your device.</p>
+<div class="row" style="justify-content:center"><a class="btn dark" href="#studio">Try it free</a><a class="btn" href="#pricing">View pricing</a></div>
+</section>
+
+<style>
+#studio{padding-top:24px}
+#drop{display:block;text-align:center;border:2px dashed #bbb;border-radius:18px;cursor:pointer;padding:40px 18px}
+#drop.over,#drop:focus-within{border-color:#0a0a0a;background:#fafafa}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+#timeline{width:100%;height:80px;display:block;margin:14px 0;cursor:pointer;background:#fafafa;border-radius:10px}
+#editor{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;margin-top:16px}
+@media(max-width:760px){#editor{grid-template-columns:minmax(0,1fr)}}
+.clips{display:flex;flex-wrap:wrap;gap:8px}
+.clips button[aria-pressed=true]{background:#0a0a0a;color:#fff;border-color:#0a0a0a}
+.group{border-top:1px solid #eee;margin-top:16px;padding-top:16px}
+#preview{width:100%;max-width:300px;aspect-ratio:9/16;background:#000;border-radius:16px;display:block;margin:0 auto}
+#cam{width:100%;border-radius:10px;cursor:crosshair;background:#000}
+#words input{margin-top:6px}
+#words{max-height:220px;overflow:auto}
+#source{display:none}
+</style>
+<section id="studio" class="wrap">
+<h2>Create your clips</h2>
+<p class="dim" id="usage"></p>
+<div class="card" style="margin-bottom:14px"><strong>Is your video on YouTube?</strong>
+<form id="ytForm" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button>Show</button></form>
+<p class="dim" id="ytMsg" style="margin:8px 0 0">Paste the link to your own video to open its download page. Download the file, then add it below.</p>
+<div id="ytBox" hidden><iframe id="ytFrame" title="Your YouTube video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:10px 0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn dark" id="ytStudio" target="_blank" rel="noopener">Open in YouTube Studio to download</a></div></div>
+<label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Download your stream from YouTube, Twitch or Kick first. Most video files work, including MP4 and MOV.</span></label>
+<div class="row" style="margin-top:14px">
+<label>Clip length <select id="len"><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="180">3 min</option><option value="600">10 min (Max)</option></select></label>
+<button class="dark" id="find" disabled>Find my clips</button>
+</div>
+<div id="status" role="status" hidden style="margin-top:14px"><strong id="msg"></strong> <a href="#pricing" id="upsell" hidden>View pricing</a><progress id="bar" max="1" value="0"></progress></div>
+<div id="work" hidden>
+<canvas id="timeline" width="1000" height="80" aria-label="Loudness timeline. Click to move."></canvas>
+<div id="editor" class="card">
+<div>
+<div class="clips" id="list"></div>
+<div class="row group"><span>Start</span><button data-nudge="start" data-by="-5">-5s</button><button data-nudge="start" data-by="5">+5s</button><span>End</span><button data-nudge="end" data-by="-5">-5s</button><button data-nudge="end" data-by="5">+5s</button><button id="add">Add clip from here</button></div>
+<div class="group">
+<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">720p</option><option value="1080">1080p (Base)</option></select></label></div>
+<label id="posWrap">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
+<div id="camWrap" hidden><p class="dim">Click your facecam in the picture below.</p><canvas id="cam" width="480" height="270"></canvas><label>Facecam box size<input type="range" id="camSize" min="10" max="60" value="28"></label></div>
+</div>
+<div class="group"><label>Hook title (Pro)<input type="text" id="hook" maxlength="60" placeholder="Wait for the ending..."></label></div>
+<div class="group">
+<div class="row"><button id="caption">Add captions</button><label>Style <select id="style"><option value="highlight">Word highlight</option><option value="clean">Clean</option><option value="pop">Yellow pop (Pro)</option><option value="box">Black box (Pro)</option></select></label></div>
+<div id="words"></div>
+</div>
+<div class="row group"><button id="play">Play preview</button><button class="dark" id="export">Save clip</button><button id="all">Save all (Pro)</button></div>
+</div>
+<canvas id="preview" width="540" height="960" aria-label="Vertical preview"></canvas>
+</div>
+</div>
+<video id="source" playsinline preload="auto"></video>
+</section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:24px}
+#features{background:#0a0a0a;color:#fff}
+#features .card{background:#0a0a0a;border-color:#333}
+#features p{color:#bbb;margin-bottom:0}
+</style>
+<section id="features"><div class="wrap">
+<h2>Why choose Nexra.Ai</h2>
+<div class="grid">
+<div class="card"><h3>Private by design</h3><p>Your video is processed on your own device. There is no upload, so there is no upload wait.</p></div>
+<div class="card"><h3>Finds highlights</h3><p>Checks your whole recording and picks out the moments where the sound jumps.</p></div>
+<div class="card"><h3>Editable captions</h3><p>Your speech appears as on-screen text. Correct any line before you save.</p></div>
+<div class="card"><h3>Made for streamers</h3><p>Show your camera above your gameplay and add an attention-grabbing title.</p></div>
+</div>
+</div></section>
+
+<style>
+.plan{display:flex;flex-direction:column}
+.plan ul{padding-left:18px;flex:1}
+.price{font-size:2.3rem;font-weight:800;letter-spacing:-.04em}
+.price small{font-size:.9rem;font-weight:500;letter-spacing:0;color:#666}
+.note{font-size:.9rem;color:#666;margin:6px 0}
+.plan.best{border:2px solid #0a0a0a}
+.plan .btn{text-align:center;width:100%}
+</style>
+<section id="pricing" class="wrap">
+<h2>Pricing</h2>
+<p class="dim">Start for free. Upgrade when you need more. Cancel paid plans at any time.</p>
+<div class="grid">
+<div class="card plan"><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 30 sec</li><li>720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
+<div class="card plan"><h3>Base</h3><div class="price">$8 <small>/month</small></div><div class="note">or $90 a year. You save $6.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button data-buy="base"></button><button data-buy="baseYear" style="margin-top:8px"></button></div>
+<div class="card plan best"><h3>Pro</h3><div class="price">$19.99 <small>/month</small></div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark" data-buy="pro"></button></div>
+<div class="card plan"><h3>Max</h3><div class="price">$24.99 <small>/month</small></div><div class="note"><strong>3 days free.</strong> Card required. Then $24.99 a month until you cancel.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button data-buy="max"></button></div>
+</div>
+<div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Have a license key or code? Enter it here" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button><a class="btn" id="manage" hidden>Manage subscription</a></div>
+<p class="dim" id="keyMsg" role="status"></p>
+</section>
+<footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use.</footer>
+
+<script type="module">
+// ===== SETTINGS: paste your Stripe links here =====
+// max: use a Payment Link with a 3-day free trial that collects a card.
+const PAY_LINKS = { base: '', baseYear: '', pro: '', max: '' };
+const PORTAL_LINK = '';
+// ==================================================
+const PLANS = {
+  free: { name: 'Free', saves: 3, hours: 1, found: 3, len: 30, res: 720, mark: true },
+  base: { name: 'Base', saves: 10, hours: 3, found: 6, len: 60, res: 1080, captions: true },
+  pro: { name: 'Pro', saves: 30, hours: 8, found: 20, len: 180, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true },
+  max: { name: 'Max', saves: Infinity, hours: Infinity, found: Infinity, len: Infinity, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true }
+};
+const $ = id => document.getElementById(id);
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+let planId = 'free', plan = PLANS.free;
+let MB, whisper, file, clips = [], sel = 0, offset = 0, total = 0, levels = [], busy = false;
+let cam = { x: .85, y: .2 };
+const video = $('source'), pv = $('preview').getContext('2d');
+const fmt = s => { s = Math.max(0, Math.round(s)); const h = s / 3600 | 0, m = (s / 60 | 0) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ---------- plans and usage ---------- */
+const month = () => new Date().toISOString().slice(0, 7);
+const used = () => { const [m, n] = (store.get('nexra-used') || '').split(':'); return m === month() ? +n || 0 : 0; };
+const countSave = () => { store.set('nexra-used', month() + ':' + (used() + 1)); showUsage(); };
+const freeCaption = () => planId === 'free' && !store.get('nexra-freecap');
+function showUsage() {
+  $('caption').textContent = plan.captions ? 'Add captions' : freeCaption() ? 'Add captions (1 free)' : 'Add captions (Base)';
+  $('usage').textContent = plan.saves === Infinity ? 'Max plan: unlimited clips.' : Math.max(0, plan.saves - used()) + ' of ' + plan.saves + ' clips left this month on the ' + plan.name + ' plan.';
+}
+function setPlan(id) {
+  planId = id; plan = PLANS[id];
+  $('planTag').textContent = plan.name + ' plan';
+  $('quality').value = plan.res;
+  if (!plan.cam && $('mode').value === 'cam') { $('mode').value = 'fill'; showMode(); }
+  if (!plan.styles && !['highlight', 'clean'].includes($('style').value)) $('style').value = 'highlight';
+  if (!plan.hook) $('hook').value = '';
+  document.querySelectorAll('[data-buy]').forEach(b => {
+    const p = b.dataset.buy;
+    b.className = p === 'pro' ? 'dark' : '';
+    const text = { base: 'Get Base monthly', baseYear: 'Get Base yearly ($90)', pro: 'Get Pro', max: planId === 'free' ? 'Start 3-day free trial' : 'Get Max' }[p];
+    b.textContent = p === planId ? 'Your plan' : text + (PAY_LINKS[p] ? '' : ' (coming soon)');
+    b.disabled = p === planId || !PAY_LINKS[p];
+  });
+  const paid = planId !== 'free';
+  $('copyKey').hidden = !paid; $('manage').hidden = !(paid && PORTAL_LINK); if (PORTAL_LINK) $('manage').href = PORTAL_LINK;
+  showUsage();
+}
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+  // Existing subscribers switch plans in Stripe's portal so they are not billed twice.
+  location.href = planId !== 'free' && PORTAL_LINK ? PORTAL_LINK : PAY_LINKS[b.dataset.buy];
+});
+async function unlock(query) {
+  try {
+    const r = await fetch('/api/plan?' + query);
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    store.set('nexra-key', d.key); setPlan(d.plan);
+    $('keyMsg').textContent = PLANS[d.plan].name + ' is unlocked. Copy your key to use it on another device.';
+  } catch (e) { $('keyMsg').textContent = e.message && !e.message.includes('JSON') ? e.message : 'Could not check your plan right now.'; }
+}
+$('useKey').onclick = () => unlock('key=' + encodeURIComponent($('key').value.trim()));
+$('copyKey').onclick = () => navigator.clipboard.writeText(store.get('nexra-key') || '').then(() => $('keyMsg').textContent = 'Key copied.', () => $('keyMsg').textContent = store.get('nexra-key'));
+
+/* ---------- drawing: preview and export share this ---------- */
+function options() {
+  return { mode: $('mode').value, pos: $('pos').value / 100, cam: { ...cam, size: $('camSize').value / 100 }, hook: $('hook').value.trim(), style: $('style').value, mark: !!plan.mark };
+}
+function region(ctx, draw, sw, sh, dx, dy, dw, dh, rx, ry, rw, rh) {
+  // Show the part of the source (rx, ry, rw, rh) inside the box (dx, dy, dw, dh), covering it.
+  const k = Math.max(dw / rw, dh / rh);
+  ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw, dh); ctx.clip();
+  draw(dx + dw / 2 - (rx + rw / 2) * k, dy + dh / 2 - (ry + rh / 2) * k, sw * k, sh * k);
+  ctx.restore();
+}
+function camBox(sw, sh, c) {
+  const w = sw * c.size, h = Math.min(sh, w * .75);
+  return [Math.max(0, Math.min(sw - w, c.x * sw - w / 2)), Math.max(0, Math.min(sh - h, c.y * sh - h / 2)), w, h];
+}
+function lines(ctx, text, max) {
+  const out = [''];
+  for (const w of text.split(' ')) {
+    const t = (out[out.length - 1] + ' ' + w).trim();
+    if (ctx.measureText(t).width > max && out[out.length - 1]) out.push(w); else out[out.length - 1] = t;
+  }
+  return out;
+}
+function label(ctx, text, y, size, style) {
+  const W = ctx.canvas.width;
+  ctx.font = '800 ' + size + 'px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  lines(ctx, text, W * .86).forEach((line, i) => {
+    const ly = y + i * size * 1.25;
+    if (style === 'box' || style === 'hook') {
+      const w = ctx.measureText(line).width + size * .7;
+      ctx.fillStyle = style === 'hook' ? '#fff' : '#000';
+      ctx.fillRect((W - w) / 2, ly - size * .65, w, size * 1.27);
+    } else { ctx.strokeStyle = '#000'; ctx.lineWidth = size * .22; ctx.strokeText(line, W / 2, ly); }
+    ctx.fillStyle = style === 'hook' ? '#000' : style === 'pop' ? '#ffe600' : '#fff';
+    ctx.fillText(line, W / 2, ly);
+  });
+}
+// Big captions that light up the word being said.
+function highlight(ctx, chunk, t) {
+  const W = ctx.canvas.width, H = ctx.canvas.height, size = W * .085;
+  const said = chunk.text.trim().toUpperCase().split(/\s+/), parts = chunk.parts || [];
+  const at = i => parts.length === said.length ? parts[i] : (chunk.end - chunk.start) * i / said.length;
+  let now = 0;
+  said.forEach((_, i) => { if (t - chunk.start >= at(i)) now = i; });
+  ctx.font = '900 ' + size + 'px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const gap = size * .3, rows = [[]];
+  let width = 0;
+  said.forEach((word, i) => {
+    const w = ctx.measureText(word).width;
+    if (width + w > W * .84 && rows[rows.length - 1].length) { rows.push([]); width = 0; }
+    rows[rows.length - 1].push({ word, w, i }); width += w + gap;
+  });
+  rows.forEach((row, r) => {
+    let x = (W - row.reduce((a, b) => a + b.w + gap, -gap)) / 2;
+    for (const { word, w, i } of row) {
+      ctx.save(); ctx.translate(x + w / 2, H * .68 + r * size * 1.2);
+      if (i === now) ctx.scale(1.1, 1.1);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = size * .24; ctx.strokeText(word, -w / 2, 0);
+      ctx.fillStyle = i === now ? '#2bff6a' : '#fff'; ctx.fillText(word, -w / 2, 0);
+      ctx.restore(); x += w + gap;
+    }
+  });
+}
+function drawFrame(ctx, draw, sw, sh, o, words, t) {
+  const W = ctx.canvas.width, H = ctx.canvas.height;
+  const index = words ? words.findIndex(w => t >= w.start && t < w.end) : -1, word = words?.[index];
+  const punch = o.style === 'highlight' && index % 2 === 1 ? 1.08 : 1; // small zoom cuts
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const cover = Math.max(W / sw, H / sh), cw = sw * cover, ch = sh * cover;
+  if (o.mode === 'fill') draw((W - cw * punch) * o.pos, (H - ch * punch) / 2, cw * punch, ch * punch);
+  else if (o.mode === 'cam') {
+    const top = H * .36;
+    region(ctx, draw, sw, sh, 0, 0, W, top, ...camBox(sw, sh, o.cam));
+    region(ctx, draw, sw, sh, 0, top, W, H - top, 0, 0, sw, sh);
+  } else {
+    ctx.filter = 'blur(' + W / 40 + 'px) brightness(0.6)';
+    draw((W - cw) / 2, (H - ch) / 2, cw, ch);
+    ctx.filter = 'none';
+    const fit = Math.min(W / sw, H / sh);
+    draw((W - sw * fit) / 2, (H - sh * fit) / 2, sw * fit, sh * fit);
+  }
+  if (o.hook) label(ctx, o.hook, H * .1, W * .062, 'hook');
+  if (word?.text && o.style === 'highlight') highlight(ctx, word, t);
+  else if (word?.text) label(ctx, word.text.toUpperCase(), H * .72, W * .075, o.style);
+  if (o.mark) { ctx.globalAlpha = .8; label(ctx, 'Made with Nexra.Ai', H * .95, W * .04, 'clean'); ctx.globalAlpha = 1; }
+}
+
+/* ---------- loading and finding ---------- */
+function status(text, p, upsell) {
+  $('status').hidden = false; $('msg').textContent = text;
+  $('bar').hidden = p === undefined; if (p !== undefined) $('bar').value = p;
+  $('upsell').hidden = !upsell;
+}
+const need = (ok, what, tier) => { if (!ok) status('Upgrade to ' + tier + ' to use ' + what + '.', undefined, true); return ok; };
+function setFile(f) {
+  if (!f || busy) return;
+  file = f; clips = [];
+  URL.revokeObjectURL(video.src); video.src = URL.createObjectURL(f);
+  $('dropText').textContent = f.name; $('work').hidden = true; $('status').hidden = true; $('find').disabled = false;
+}
+$('file').onchange = e => setFile(e.target.files[0]);
+for (const type of ['dragenter', 'dragover', 'dragleave', 'drop']) $('drop').addEventListener(type, e => {
+  e.preventDefault(); $('drop').classList.toggle('over', type === 'dragenter' || type === 'dragover');
+  if (type === 'drop') setFile(e.dataTransfer.files[0]);
+});
+const library = async () => MB ||= await import('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.min.mjs');
+const openInput = () => new MB.Input({ source: new MB.BlobSource(file), formats: MB.ALL_FORMATS });
+async function audioTrack() {
+  const input = openInput(), track = await input.getPrimaryAudioTrack();
+  if (!track) throw new Error('This video has no audio, so there is nothing to search.');
+  if (!await track.canDecode()) throw new Error('Your browser cannot read this audio. Try Chrome or Edge, or an MP4 file.');
+  return { input, track };
+}
+function mono(sample) {
+  const data = new Float32Array(sample.numberOfFrames);
+  sample.copyTo(data, { planeIndex: 0, format: 'f32-planar' });
+  return data;
+}
+async function scan() {
+  const { input, track } = await audioTrack();
+  offset = Math.max(0, await input.getFirstTimestamp());
+  total = (await input.computeDuration()) - offset;
+  if (total > plan.hours * 3600) throw Object.assign(new Error('The ' + plan.name + ' plan handles recordings up to ' + plan.hours + ' hour(s).'), { upsell: true });
+  const n = Math.ceil(total), sum = new Float64Array(n), num = new Float64Array(n);
+  let shown = 0;
+  for await (const s of new MB.AudioSampleSink(track).samples()) {
+    const data = mono(s), i = Math.floor(s.timestamp - offset);
+    s.close();
+    if (i >= 0 && i < n) { let t = 0; for (const v of data) t += v * v; sum[i] += t; num[i] += data.length; }
+    if (i - shown > 20) { shown = i; status('Listening to your stream: ' + fmt(i) + ' of ' + fmt(n), i / n); }
+  }
+  return Array.from(sum, (v, i) => num[i] ? 10 * Math.log10(v / num[i] + 1e-9) : -90);
+}
+function pick(db, len, count) {
+  const score = db.map((v, i) => {
+    const near = db.slice(Math.max(0, i - 60), i + 61).sort((a, b) => a - b);
+    return v < -50 ? 0 : Math.max(0, v - near[near.length >> 1]);
+  });
+  const order = score.map((v, i) => [v + (score[i - 1] || 0) + (score[i + 1] || 0), i]).filter(x => x[0] > 6).sort((a, b) => b[0] - a[0]);
+  const found = [], best = order[0]?.[0];
+  for (const [value, i] of order) {
+    if (found.length >= count) break;
+    const start = Math.max(0, Math.min(i - Math.round(len * .65), db.length - len)), end = Math.min(total, start + len);
+    if (found.every(c => end <= c.start || start >= c.end)) found.push({ start, end, hype: Math.round(100 * value / best) });
+  }
+  return found.sort((a, b) => b.hype - a.hype);
+}
+$('find').onclick = async () => {
+  const len = +$('len').value;
+  if (len > plan.len) return status('The ' + plan.name + ' plan makes clips up to ' + plan.len + ' seconds.', undefined, true);
+  busy = true; $('find').disabled = true; $('work').hidden = true; video.pause();
+  try {
+    status('Loading...', 0);
+    await library();
+    levels = await scan();
+    clips = pick(levels, len, plan.found);
+    $('work').hidden = false;
+    if (!clips.length) clips = [{ start: 0, end: Math.min(total, len), hype: 0 }];
+    status(clips[0].hype ? 'Found ' + clips.length + ' clips, best first.' : 'No big loud moments, so here is the start. Click the timeline to pick your own.');
+    select(0);
+  } catch (e) { status(e.message || 'Could not read that file.', undefined, e.upsell); }
+  busy = false; $('find').disabled = false;
+};
+
+/* ---------- YouTube link ---------- */
+$('ytForm').onsubmit = e => {
+  e.preventDefault();
+  const id = $('yt').value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
+  $('ytBox').hidden = !id;
+  $('ytMsg').textContent = id ? 'Open YouTube Studio, choose Download from the three-dot menu, then drop the file below.' : 'That does not look like a YouTube video link.';
+  if (!id) return;
+  $('ytFrame').src = 'https://www.youtube-nocookie.com/embed/' + id;
+  $('ytStudio').href = 'https://studio.youtube.com/video/' + id + '/edit';
+};
+
+/* ---------- editor ---------- */
+function drawTimeline() {
+  const c = $('timeline'), x = c.getContext('2d'), n = levels.length;
+  x.clearRect(0, 0, 1000, 80);
+  const k = clips[sel];
+  x.fillStyle = '#e4e4e4'; x.fillRect(k.start / total * 1000, 0, Math.max(3, (k.end - k.start) / total * 1000), 80);
+  x.fillStyle = '#0a0a0a';
+  for (let px = 0; px < 1000; px += 4) {
+    let max = -60;
+    for (let i = Math.floor(px / 1000 * n); i <= (px + 3) / 1000 * n && i < n; i++) max = Math.max(max, levels[i]);
+    const h = Math.max(2, (max + 60) / 60 * 72);
+    x.fillRect(px, 40 - h / 2, 2.5, h);
+  }
+}
+$('timeline').onclick = e => { const r = e.target.getBoundingClientRect(); video.pause(); video.currentTime = (e.clientX - r.left) / r.width * total + offset; };
+$('add').onclick = () => {
+  const len = Math.min(+$('len').value, plan.len), start = Math.max(0, Math.min(video.currentTime - offset, total - len));
+  clips.push({ start, end: Math.min(total, start + len), hype: 0 }); select(clips.length - 1);
+};
+function renderList() {
+  $('list').replaceChildren(...clips.map((c, i) => {
+    const b = document.createElement('button');
+    b.setAttribute('aria-pressed', i === sel);
+    b.textContent = fmt(c.start) + ' | ' + Math.round(c.end - c.start) + 's' + (c.hype ? ' | hype ' + c.hype : ' | yours');
+    b.onclick = () => select(i);
+    return b;
+  }));
+  drawTimeline();
+}
+function renderWords() {
+  $('words').replaceChildren(...(clips[sel].words || []).map(w => {
+    const i = document.createElement('input');
+    i.type = 'text'; i.value = w.text; i.setAttribute('aria-label', 'Caption at ' + fmt(w.start));
+    i.oninput = () => w.text = i.value;
+    return i;
+  }));
+}
+function select(i) { sel = i; video.pause(); video.currentTime = clips[i].start + offset; renderList(); renderWords(); }
+document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {
+  if (busy) return;
+  const c = clips[sel], key = b.dataset.nudge, v = c[key] + +b.dataset.by;
+  const next = key === 'start' ? Math.max(0, Math.min(v, c.end - 5)) : Math.min(total, Math.max(v, c.start + 5));
+  if ((key === 'start' ? c.end - next : next - c.start) > plan.len) return status('The ' + plan.name + ' plan makes clips up to ' + plan.len + ' seconds.', undefined, true);
+  if (c.words) { // keep captions lined up with the new start
+    const shift = key === 'start' ? next - c.start : 0;
+    c.words = c.words.map(w => ({ ...w, start: w.start - shift, end: w.end - shift }));
+  }
+  c[key] = next;
+  video.pause(); video.currentTime = (key === 'start' ? c.start : Math.max(c.start, c.end - 3)) + offset;
+  renderList();
+});
+function showMode() { $('posWrap').hidden = $('mode').value !== 'fill'; $('camWrap').hidden = $('mode').value !== 'cam'; }
+$('mode').onchange = () => { if ($('mode').value === 'cam' && !need(plan.cam, 'the facecam layout', 'Pro')) $('mode').value = 'fill'; showMode(); };
+$('quality').onchange = () => { if (+$('quality').value > plan.res && !need(false, '1080p', 'Base')) $('quality').value = plan.res; };
+$('style').onchange = () => { if (!['highlight', 'clean'].includes($('style').value) && !need(plan.styles, 'that caption style', 'Pro')) $('style').value = 'highlight'; };
+$('hook').oninput = () => { if (!plan.hook) { $('hook').value = ''; need(false, 'hook titles', 'Pro'); } };
+$('cam').onclick = e => { const r = e.target.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+$('play').onclick = () => {
+  if (!video.paused) return video.pause();
+  const c = clips[sel];
+  video.currentTime = c.start + offset;
+  video.play().catch(() => status('Preview cannot play this format here, but saving may still work.'));
+};
+video.onplay = () => $('play').textContent = 'Pause';
+video.onpause = () => $('play').textContent = 'Play preview';
+
+(function loop() {
+  if (!$('work').hidden && video.videoWidth) {
+    const c = clips[sel], sw = video.videoWidth, sh = video.videoHeight;
+    if (!video.paused && video.currentTime >= c.end + offset) video.pause();
+    const o = options();
+    drawFrame(pv, (x, y, w, h) => pv.drawImage(video, x, y, w, h), sw, sh, o, c.words, video.currentTime - offset - c.start);
+    if (o.mode === 'cam') {
+      const el = $('cam'), x = el.getContext('2d');
+      if (el.height !== Math.round(480 * sh / sw)) el.height = Math.round(480 * sh / sw);
+      x.drawImage(video, 0, 0, el.width, el.height);
+      const [bx, by, bw, bh] = camBox(el.width, el.height, o.cam);
+      x.lineWidth = 6; x.strokeStyle = '#000'; x.strokeRect(bx, by, bw, bh); x.lineWidth = 3; x.strokeStyle = '#fff'; x.strokeRect(bx, by, bw, bh);
+    }
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- captions (speech model runs in the browser) ---------- */
+async function captionClip(c) {
+  const model = await speechModel();
+  const audio = await speech(c), tokens = [], step = 28 * 16000;
+  for (let i = 0; i < audio.length; i += step) {
+    status('Writing captions...', i / audio.length);
+    const r = await model(audio.subarray(i, i + step), { return_timestamps: 'word' });
+    for (const w of r.chunks) tokens.push({ text: w.text, start: w.timestamp[0] + i / 16000, end: (w.timestamp[1] ?? w.timestamp[0] + .4) + i / 16000 });
+  }
+  c.words = group(tokens);
+  if (c === clips[sel]) renderWords();
+}
+async function speechModel() {
+  if (whisper) return whisper;
+  status('Getting the caption engine (large one-time download)...', 0);
+  const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+  return whisper = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', {
+    dtype: 'q8', progress_callback: p => p.status === 'progress' && status('Downloading the caption engine...', p.progress / 100)
+  });
+}
+async function speech(c) {
+  const { track } = await audioTrack();
+  const parts = []; let rate = 0;
+  for await (const s of new MB.AudioSampleSink(track).samples(c.start + offset, c.end + offset)) {
+    rate = s.sampleRate;
+    parts.push({ at: s.timestamp - offset - c.start, data: mono(s) });
+    s.close();
+  }
+  if (!rate) return new Float32Array(0);
+  const all = new Float32Array(Math.ceil((c.end - c.start) * rate));
+  for (const p of parts) {
+    const i = Math.round(p.at * rate), from = Math.max(0, -i);
+    if (from < p.data.length && i + from < all.length) all.set(p.data.subarray(from, all.length - i), i + from);
+  }
+  const ctx = new OfflineAudioContext(1, Math.ceil(all.length * 16000 / rate), 16000);
+  const buffer = ctx.createBuffer(1, all.length, rate); buffer.copyToChannel(all, 0);
+  const node = ctx.createBufferSource(); node.buffer = buffer; node.connect(ctx.destination); node.start();
+  return (await ctx.startRendering()).getChannelData(0);
+}
+function group(tokens) {
+  const out = [];
+  for (const { text, start, end } of tokens) {
+    const last = out[out.length - 1];
+    if (last && last.n < 3 && start - last.end < .6) { last.parts.push(start - last.start); last.text += text; last.end = end; last.n++; }
+    else out.push({ text: text.trim(), start, end, n: 1, parts: [0] });
+  }
+  return out;
+}
+$('caption').onclick = async () => {
+  if (busy || !need(plan.captions || freeCaption(), 'captions', 'Base')) return;
+  busy = true; $('caption').disabled = true; video.pause();
+  const c = clips[sel];
+  try {
+    await captionClip(c);
+    if (planId === 'free' && c.words.length) { store.set('nexra-freecap', '1'); showUsage(); } // the one free use
+    status(c.words.length ? 'Captions added. Fix any words below.' : 'No speech found in this clip.');
+  } catch (e) { console.error(e); status('Captions could not load here. Check your connection, or try Chrome or Edge.'); }
+  busy = false; $('caption').disabled = false;
+};
+
+/* ---------- saving ---------- */
+async function save(blob, filename) {
+  if (window.claude?.use) {
+    const downloads = await window.claude.use('downloads');
+    if (!downloads) throw new Error('Saving is not available in this view.');
+    return downloads.save({ filename, data: blob });
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+async function render(c, o, W) {
+  const H = W * 16 / 9, words = c.words;
+  const codec = await MB.getFirstEncodableVideoCodec(['avc', 'vp9', 'vp8'], { width: W, height: H });
+  if (!codec) throw new Error('Your browser cannot encode at this size. Try 720p.');
+  const sound = await MB.getFirstEncodableAudioCodec(['aac', 'opus']);
+  const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
+  const canvas = new OffscreenCanvas(W, H), ctx = canvas.getContext('2d');
+  const conversion = await MB.Conversion.init({
+    input: openInput(), output, tracks: 'primary',
+    trim: { start: c.start + offset, end: c.end + offset },
+    video: {
+      codec, forceTranscode: true, processedWidth: W, processedHeight: H,
+      process: s => { drawFrame(ctx, (x, y, w, h) => s.draw(ctx, x, y, w, h), s.displayWidth, s.displayHeight, o, words, s.timestamp); return canvas; }
+    },
+    audio: sound ? { codec: sound, forceTranscode: true } : { discard: true }
+  });
+  if (!conversion.isValid || !conversion.utilizedTracks.some(t => t.type === 'video')) throw new Error('Your browser cannot convert this video. Try Chrome or Edge, or an MP4 file.');
+  conversion.onProgress = p => status('Making your clip...', p);
+  await conversion.execute();
+  return new Blob([output.target.buffer], { type: 'video/mp4' });
+}
+const rendered = new Map(); // a clip already made is not counted twice
+async function exportClips(list) {
+  if (busy) return;
+  busy = true; $('export').disabled = $('all').disabled = true; video.pause();
+  let done = 0, uncaptioned = 0;
+  try {
+    if (!window.VideoEncoder) throw new Error('This browser cannot make videos. Use a recent Chrome or Edge.');
+    for (const c of list) {
+      if (plan.captions && !c.words && used() < plan.saves) await captionClip(c).catch(e => { console.error(e); uncaptioned++; });
+      const o = options(), W = Math.min(+$('quality').value, plan.res);
+      const key = JSON.stringify([file.name, file.size, c, o, W]);
+      let blob = rendered.get(key);
+      if (!blob) {
+        if (used() >= plan.saves) throw Object.assign(new Error('You have used all ' + plan.saves + ' clips for this month.'), { upsell: true });
+        status('Making your clip...', 0);
+        blob = await render(c, o, W);
+        rendered.clear(); rendered.set(key, blob);
+        countSave();
+      }
+      await save(blob, 'nexra-' + fmt(c.start).replace(/:/g, '-') + '.mp4');
+      done++;
+    }
+    status('Saved ' + done + (done === 1 ? ' clip.' : ' clips.') + (uncaptioned ? ' Captions could not load, so none were added.' : ''));
+  } catch (e) {
+    status(e?.message && !e.code ? e.message : 'The clip was made but not saved. Press Save again.', undefined, e?.upsell);
+  }
+  busy = false; $('export').disabled = $('all').disabled = false;
+}
+$('export').onclick = () => exportClips([clips[sel]]);
+$('all').onclick = () => { if (need(plan.batch, 'Save all', 'Pro')) exportClips(clips); };
+
+/* ---------- start ---------- */
+setPlan('free');
+const session = new URLSearchParams(location.search).get('session_id');
+if (session) { history.replaceState(null, '', location.pathname + '#pricing'); unlock('session_id=' + encodeURIComponent(session)); }
+else if (store.get('nexra-key')) unlock('key=' + encodeURIComponent(store.get('nexra-key')));
+</script>
+<style>
+#chatBtn{position:fixed;right:18px;bottom:18px;z-index:10;box-shadow:0 6px 20px #0003}
+#chat{position:fixed;right:18px;bottom:76px;z-index:10;width:min(360px,calc(100vw - 36px));height:min(480px,calc(100vh - 110px));display:flex;flex-direction:column;background:#fff;border:1px solid #0a0a0a;border-radius:18px;overflow:hidden;box-shadow:0 14px 40px #0003}
+#chat header{position:static;background:#0a0a0a;color:#fff;padding:10px 10px 10px 16px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+#chatX{background:#fff;color:#0a0a0a;padding:2px 11px;font-size:1.1rem}
+#log{flex:1;overflow:auto;padding:14px}
+#log div{margin-bottom:10px;padding:9px 12px;border-radius:12px;background:#f1f1f1;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+#log div.me{background:#0a0a0a;color:#fff;margin-left:auto}
+#ask{display:flex;gap:8px;padding:10px;border-top:1px solid #eee}
+#chips{padding:0 10px}
+#chips button{font-size:.82rem;padding:4px 10px;margin:0 4px 6px 0}
+</style>
+<div id="chat" role="dialog" aria-label="Nexra helper" hidden>
+<header>Ask Nexra<button type="button" id="chatX" aria-label="Close chat">&#10005;</button></header>
+<div id="log" aria-live="polite"><div>Hello! I can explain how Nexra.Ai works or help you choose a plan.</div></div>
+<div id="chips"><button>How does it work?</button><button>What are the plans?</button><button>Can I paste a link?</button></div>
+<form id="ask"><input type="text" id="q" maxlength="500" placeholder="Type a question" aria-label="Your question" autocomplete="off"><button class="dark">Send</button></form>
+</div>
+<button id="chatBtn" class="dark" aria-expanded="false">Ask Nexra</button>
+<script type="module">
+const $ = id => document.getElementById(id);
+const history = [];
+// Ready-made answers, used when the AI cannot be reached.
+const BACKUP = [
+  [/link|url|youtube|twitch|kick/i, 'Links cannot be clipped directly. Download your recording from YouTube, Twitch or Kick, then drop the file into the Studio.'],
+  [/plan|price|cost|pay|free|base|pro\b|max/i, 'Free: 3 clips a month, 720p with watermark, captions on 1 clip. Base $8 a month or $90 a year: 10 clips, 1080p, captions. Max has a 3-day free trial with a card. Pro $19.99: 30 clips, facecam layout, hook titles. Max $24.99: unlimited.'],
+  [/caption|subtitle/i, 'Captions come with Base and up. Press "Add captions", then fix any line before saving.'],
+  [/face ?cam|layout/i, 'The facecam layout is in Pro and Max. Choose it, then click your facecam in the small picture.'],
+  [/upload|private|privacy|data/i, 'Your video is processed in your browser and is not uploaded.'],
+  [/how|work|start|use|clip/i, 'Drop your recording into the Studio, press "Find my clips", pick one, adjust it and press "Save clip".']
+];
+const add = (text, mine) => {
+  const d = document.createElement('div');
+  if (mine) d.className = 'me';
+  d.textContent = text; $('log').append(d); $('log').scrollTop = $('log').scrollHeight;
+  return d;
+};
+let waiting = false;
+async function ask(text) {
+  if (waiting || !text) return;
+  waiting = true; add(text, true); history.push({ role: 'user', content: text });
+  const bubble = add('Thinking...');
+  let reply;
+  try {
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) });
+    if (r.ok) reply = (await r.json()).reply;
+  } catch {}
+  reply ||= BACKUP.find(([re]) => re.test(text))?.[1] || 'I can only answer basic questions right now. Try asking about plans, captions, facecam or how it works.';
+  bubble.textContent = reply; history.push({ role: 'assistant', content: reply });
+  $('log').scrollTop = $('log').scrollHeight; waiting = false;
+}
+const toggle = open => { $('chat').hidden = !open; $('chatBtn').setAttribute('aria-expanded', open); if (open) $('q').focus(); };
+$('chatX').onclick = () => { toggle(false); $('chatBtn').focus(); };
+$('sideAsk').onclick = e => { e.preventDefault(); toggle(true); };
+$('chatBtn').onclick = () => toggle($('chat').hidden);
+$('chat').onkeydown = e => { if (e.key === 'Escape') toggle(false); };
+$('ask').onsubmit = e => { e.preventDefault(); const t = $('q').value.trim(); if (!waiting) $('q').value = ''; ask(t); };
+document.querySelectorAll('#chips button').forEach(b => b.onclick = () => ask(b.textContent));
+</script>
+</body>
+</html>
