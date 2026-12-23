@@ -15,7 +15,7 @@ A personal Gmail account's Apps Script quota is currently 100 email recipients p
 ## 2. Set up PayPal
 
 1. In PayPal Developer, create or choose a REST app for the Nexra seller account.
-2. Use sandbox credentials first. Verify a test checkout for each plan and billing period before switching to live credentials.
+2. Use sandbox credentials first. Verify a test checkout for each plan and billing period on a Cloudflare Preview deployment. Switch the Production environment to live credentials only after those checks pass.
 
 ## 3. Configure Cloudflare Pages
 
