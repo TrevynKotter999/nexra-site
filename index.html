@@ -154,24 +154,26 @@ header a{text-decoration:none;font-weight:500}
 </style>
 <section id="pricing" class="wrap">
 <h2>Pricing</h2>
-<p class="dim">Start for free. Upgrade when you need more. Cancel paid plans at any time.</p>
+<p class="dim">Start for free. Upgrade when you need more.</p>
 <div class="grid">
 <div class="card plan"><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 30 sec</li><li>720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
-<div class="card plan"><h3>Base</h3><div class="price">$8 <small>/month</small></div><div class="note">or $90 a year. You save $6.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button data-buy="base"></button><button data-buy="baseYear" style="margin-top:8px"></button></div>
-<div class="card plan best"><h3>Pro</h3><div class="price">$19.99 <small>/month</small></div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark" data-buy="pro"></button></div>
-<div class="card plan"><h3>Max</h3><div class="price">$24.99 <small>/month</small></div><div class="note"><strong>3 days free.</strong> Card required. Then $24.99 a month until you cancel.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button data-buy="max"></button></div>
+<div class="card plan"><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark" data-pay="base" data-amt="10.99">Pay $10.99 with PayPal</button><button data-pay="base" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button></div>
+<div class="card plan best"><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark" data-pay="pro" data-amt="20.99">Pay $20.99 with PayPal</button><button data-pay="pro" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button></div>
+<div class="card plan"><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button data-pay="max" data-amt="29.99">Pay $29.99 with PayPal</button><button data-pay="max" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button></div>
 </div>
-<div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Have a license key or code? Enter it here" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button><a class="btn" id="manage" hidden>Manage subscription</a></div>
+<div class="card" style="margin-top:18px"><strong>How paying works right now</strong>
+<p class="dim" style="margin-bottom:0">Nexra.Ai checks payments by hand, not automatically. After you pay with PayPal, send <span id="contactSpot">the site owner</span> the email address you paid with. You'll get a one-time code back &mdash; enter it below to unlock your plan. A code lasts exactly as long as what you paid for (one month or one year), then turns off, and you'll need to pay again to keep your plan going.</p></div>
+<div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Have a license key or code? Enter it here" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
 <p class="dim" id="keyMsg" role="status"></p>
 </section>
 <footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use.</footer>
 
 <script type="module">
-// ===== SETTINGS: paste your Stripe links here =====
-// max: use a Payment Link with a 3-day free trial that collects a card.
-const PAY_LINKS = { base: '', baseYear: '', pro: '', max: '' };
-const PORTAL_LINK = '';
-// ==================================================
+// ===== SETTINGS =====
+const PAYPAL_USERNAME = ''; // your paypal.me name, e.g. 'yourname' from paypal.me/yourname
+const CONTACT = ''; // where customers should message you after paying, e.g. an email address
+// ====================
+if (CONTACT) $('contactSpot').textContent = CONTACT;
 const PLANS = {
   free: { name: 'Free', saves: 3, hours: 1, found: 3, len: 30, res: 720, mark: true },
   base: { name: 'Base', saves: 10, hours: 3, found: 6, len: 60, res: 1080, captions: true },
@@ -202,20 +204,14 @@ function setPlan(id) {
   if (!plan.cam && $('mode').value === 'cam') { $('mode').value = 'fill'; showMode(); }
   if (!plan.styles && !['highlight', 'clean'].includes($('style').value)) $('style').value = 'highlight';
   if (!plan.hook) $('hook').value = '';
-  document.querySelectorAll('[data-buy]').forEach(b => {
-    const p = b.dataset.buy;
-    b.className = p === 'pro' ? 'dark' : '';
-    const text = { base: 'Get Base monthly', baseYear: 'Get Base yearly ($90)', pro: 'Get Pro', max: planId === 'free' ? 'Start 3-day free trial' : 'Get Max' }[p];
-    b.textContent = p === planId ? 'Your plan' : text + (PAY_LINKS[p] ? '' : ' (coming soon)');
-    b.disabled = p === planId || !PAY_LINKS[p];
-  });
-  const paid = planId !== 'free';
-  $('copyKey').hidden = !paid; $('manage').hidden = !(paid && PORTAL_LINK); if (PORTAL_LINK) $('manage').href = PORTAL_LINK;
+  document.querySelectorAll('[data-pay]').forEach(b => b.disabled = b.dataset.pay === planId);
+  $('copyKey').hidden = planId === 'free';
   showUsage();
 }
-document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
-  // Existing subscribers switch plans in Stripe's portal so they are not billed twice.
-  location.href = planId !== 'free' && PORTAL_LINK ? PORTAL_LINK : PAY_LINKS[b.dataset.buy];
+document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
+  if (!PAYPAL_USERNAME) return $('keyMsg').textContent = 'Payments are not set up yet.';
+  window.open('https://paypal.me/' + PAYPAL_USERNAME + '/' + b.dataset.amt, '_blank', 'noopener');
+  $('keyMsg').textContent = 'After PayPal confirms your payment, message ' + (CONTACT || 'the site owner') + ' the email you paid with to get your unlock code.';
 });
 async function unlock(query) {
   try {
@@ -644,7 +640,7 @@ const history = [];
 // Ready-made answers, used when the AI cannot be reached.
 const BACKUP = [
   [/link|url|youtube|twitch|kick/i, 'Links cannot be clipped directly. Download your recording from YouTube, Twitch or Kick, then drop the file into the Studio.'],
-  [/plan|price|cost|pay|free|base|pro\b|max/i, 'Free: 3 clips a month, 720p with watermark, captions on 1 clip. Base $8 a month or $90 a year: 10 clips, 1080p, captions. Max has a 3-day free trial with a card. Pro $19.99: 30 clips, facecam layout, hook titles. Max $24.99: unlimited.'],
+  [/plan|price|cost|pay|free|base|pro\b|max/i, 'Free: 3 clips a month, 720p with watermark, captions on 1 clip. Base $10.99 a month or $121.88 a year: 10 clips, 1080p, captions. Pro $20.99 a month or $241.88 a year: 30 clips, facecam layout, hook titles. Max $29.99 a month or $349.88 a year: unlimited. All paid plans are confirmed by hand through PayPal.'],
   [/caption|subtitle/i, 'Captions come with Base and up. Press "Add captions", then fix any line before saving.'],
   [/face ?cam|layout/i, 'The facecam layout is in Pro and Max. Choose it, then click your facecam in the small picture.'],
   [/upload|private|privacy|data/i, 'Your video is processed in your browser and is not uploaded.'],

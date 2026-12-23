@@ -1,6 +1,7 @@
-// Cloudflare Pages Function. Checks with Stripe which plan a visitor has paid for.
-// Secrets to set: STRIPE_SECRET_KEY, LICENSE_SECRET, PRICE_BASE, PRICE_BASE_YEARLY, PRICE_PRO, PRICE_MAX
-// FREE_CODES: your private codes, separated by commas. Each one unlocks Max for free.
+// Cloudflare Pages Function. Checks an unlock code: the owner's free code, or a code manually
+// issued after a hand-confirmed PayPal payment (see functions/api/admin.js).
+// Secrets to set: LICENSE_SECRET
+// FREE_CODES: your own private codes, separated by commas (12+ characters each). Each unlocks Max, no expiry.
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 async function sign(text, secret) {
@@ -11,32 +12,23 @@ async function sign(text, secret) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const url = new URL(request.url);
-  const entered = url.searchParams.get('key');
+  const entered = new URL(request.url).searchParams.get('key');
+  if (!entered) return json({ error: 'Enter a code.' }, 400);
+
+  // The owner's own free-access codes: unlock Max, never expire.
   const codes = (env.FREE_CODES || '').split(',').map(c => c.trim()).filter(c => c.length >= 12);
-  if (entered && codes.includes(entered)) return json({ plan: 'max', key: entered });
-  if (!env.STRIPE_SECRET_KEY || !env.LICENSE_SECRET) return json({ error: 'Payments are not set up yet.' }, 503);
-  const stripe = async path => {
-    const r = await fetch('https://api.stripe.com/v1/' + path, { headers: { authorization: 'Bearer ' + env.STRIPE_SECRET_KEY } });
-    return r.ok ? r.json() : null;
-  };
-  const session = url.searchParams.get('session_id');
-  const licence = entered;
-  let id;
+  if (codes.includes(entered)) return json({ plan: 'max', key: entered });
 
-  if (session && /^cs_[A-Za-z0-9_]+$/.test(session)) {
-    const s = await stripe('checkout/sessions/' + session);
-    if (s && s.status === 'complete') id = s.subscription;
-  } else if (licence) {
-    const [sub, mac] = licence.split('.');
-    if (/^sub_[A-Za-z0-9]+$/.test(sub) && mac === await sign(sub, env.LICENSE_SECRET)) id = sub;
+  if (!env.LICENSE_SECRET) return json({ error: 'Payments are not set up yet.' }, 503);
+
+  // A code issued by functions/api/admin.js after a payment was confirmed by hand.
+  const m = entered.match(/^(base|pro|max)\.(\d+)\.([0-9a-f]{8,})$/);
+  if (m) {
+    const [, plan, expiry, mac] = m;
+    if (mac === await sign(plan + '.' + expiry, env.LICENSE_SECRET)) {
+      if (Date.now() < +expiry) return json({ plan, key: entered, expires: +expiry });
+      return json({ error: 'This code has ended. Pay for another period to keep your plan.' }, 410);
+    }
   }
-  if (!id) return json({ error: 'That purchase or key was not found.' }, 404);
-
-  const s = await stripe('subscriptions/' + id);
-  if (!s || !['active', 'trialing'].includes(s.status)) return json({ error: 'That subscription is not active.' }, 402);
-  const price = s.items.data[0].price.id;
-  const plan = { [env.PRICE_BASE]: 'base', [env.PRICE_BASE_YEARLY]: 'base', [env.PRICE_PRO]: 'pro', [env.PRICE_MAX]: 'max' }[price];
-  if (!plan) return json({ error: 'Unknown plan.' }, 404);
-  return json({ plan, key: id + '.' + await sign(id, env.LICENSE_SECRET) });
+  return json({ error: 'That code was not found.' }, 404);
 }
