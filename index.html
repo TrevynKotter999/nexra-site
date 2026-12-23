@@ -219,6 +219,8 @@ header a{text-decoration:none;font-weight:500}
 <p class="dim" style="margin-bottom:0">Nexra.Ai checks payments by hand, not automatically. After you pay with PayPal, send <span id="contactSpot">the site owner</span> the email address you paid with. You'll get a one-time code back &mdash; enter it below to unlock your plan. A code lasts exactly as long as what you paid for (one month or one year), then turns off, and you'll need to pay again to keep your plan going.</p></div>
 <div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Have a license key or code? Enter it here" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
 <p class="dim" id="keyMsg" role="status"></p>
+<div class="row" style="margin-top:10px"><input type="email" id="findEmail" placeholder="Or find your plan by the email you paid with" style="max-width:420px"><button id="findPlan">Find my plan</button></div>
+<p class="dim" id="findMsg" role="status"></p>
 </section>
 <footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use.</footer>
 
@@ -289,6 +291,18 @@ async function unlock(query) {
 }
 $('useKey').onclick = () => unlock('key=' + encodeURIComponent($('key').value.trim()));
 $('copyKey').onclick = () => navigator.clipboard.writeText(store.get('nexra-key') || '').then(() => $('keyMsg').textContent = 'Key copied.', () => $('keyMsg').textContent = store.get('nexra-key'));
+$('findPlan').onclick = async () => {
+  const email = $('findEmail').value.trim();
+  if (!email) { $('findMsg').textContent = 'Enter the email you paid with.'; return; }
+  $('findMsg').textContent = 'Looking...';
+  try {
+    const r = await fetch('/api/lookup?email=' + encodeURIComponent(email));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    store.set('nexra-key', d.key); setPlan(d.plan);
+    $('findMsg').textContent = PLANS[d.plan].name + ' plan restored on this device.';
+  } catch (e) { $('findMsg').textContent = e.message && !e.message.includes('JSON') ? e.message : 'Could not look that up right now.'; }
+};
 
 /* ---------- drawing: preview and export share this ---------- */
 function options() {

@@ -1,6 +1,8 @@
 // Cloudflare Pages Function. Private: only the site owner uses this, from admin.html.
 // After confirming a PayPal payment by hand, this turns it into an unlock code for the customer.
 // Secrets to set: ADMIN_PASSWORD (pick your own), LICENSE_SECRET (must match the one plan.js uses)
+// Optional: bind a KV namespace as PLANS_KV (Settings > Bindings) so a customer's email can be
+// used to look their plan back up on another device later (see functions/api/lookup.js).
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 async function sign(text, secret) {
@@ -20,5 +22,13 @@ export async function onRequestPost({ request, env }) {
   const days = body.period === 'year' ? 365 : 30;
   const expiry = Date.now() + days * 86400000;
   const key = body.plan + '.' + expiry + '.' + await sign(body.plan + '.' + expiry, env.LICENSE_SECRET);
-  return json({ key, expires: expiry });
+
+  const email = String(body.email || '').trim().toLowerCase();
+  let saved = false;
+  if (email && env.PLANS_KV) {
+    const ttl = Math.max(60, Math.floor((expiry - Date.now()) / 1000));
+    await env.PLANS_KV.put('email:' + email, JSON.stringify({ key, plan: body.plan, expires: expiry }), { expirationTtl: ttl });
+    saved = true;
+  }
+  return json({ key, expires: expiry, saved });
 }

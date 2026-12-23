@@ -26,8 +26,11 @@ p.dim{color:#666;font-size:.9rem}
 <select id="plan"><option value="base">Base</option><option value="pro">Pro</option><option value="max">Max</option></select>
 <label for="period">How long they paid for</label>
 <select id="period"><option value="month">1 month</option><option value="year">1 year</option></select>
+<label for="email">Customer's email (optional)</label>
+<input type="email" id="email" autocomplete="off" placeholder="so they can look their plan up later">
 <button id="go">Generate code</button>
 <div id="out" role="status"></div>
+<p class="dim" id="savedMsg"></p>
 <p class="dim">Copy this code to the customer. It stops working on its own once the period is up &mdash; they'll need a new one to continue.</p>
 </main>
 <script>
@@ -41,11 +44,15 @@ document.getElementById('go').onclick = async () => {
       body: JSON.stringify({
         password: document.getElementById('pw').value,
         plan: document.getElementById('plan').value,
-        period: document.getElementById('period').value
+        period: document.getElementById('period').value,
+        email: document.getElementById('email').value
       })
     });
     const d = await r.json();
     out.textContent = r.ok ? d.key : d.error;
+    document.getElementById('savedMsg').textContent = r.ok && document.getElementById('email').value
+      ? (d.saved ? 'Saved \u2014 they can also look this up by email on the site.' : 'Not saved for email lookup (that feature needs a PLANS_KV binding in Cloudflare).')
+      : '';
   } catch { out.textContent = 'Could not reach the server.'; }
   btn.disabled = false;
 };
