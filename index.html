@@ -225,6 +225,7 @@ header a{text-decoration:none;font-weight:500}
 <footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use.</footer>
 
 <script type="module">
+const $ = id => document.getElementById(id);
 // ===== SETTINGS =====
 const PAYPAL_USERNAME = 'Trevynkotter'; // your paypal.me name, e.g. 'yourname' from paypal.me/yourname
 const CONTACT = 'nexraclipping.ai@gmail.com'; // where customers should message you after paying, e.g. an email address
@@ -236,7 +237,6 @@ const PLANS = {
   pro: { name: 'Pro', saves: 30, hours: 8, found: 20, len: 180, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true },
   max: { name: 'Max', saves: Infinity, hours: Infinity, found: Infinity, len: Infinity, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true }
 };
-const $ = id => document.getElementById(id);
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let planId = 'free', plan = PLANS.free;
 let MB, whisper, file, clips = [], sel = 0, offset = 0, total = 0, levels = [], busy = false;
