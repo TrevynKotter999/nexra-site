@@ -4,7 +4,7 @@ const PLANS = {
   max: { name: 'Max', month: '29.99', year: '349.88' }
 };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
-const ready = env => !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && ['sandbox', 'live'].includes(env.PAYPAL_MODE) && env.LICENSE_SECRET && env.PLANS_KV && env.RESEND_API_KEY && env.NEXRA_FROM_EMAIL);
+const ready = env => !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && ['sandbox', 'live'].includes(env.PAYPAL_MODE) && env.LICENSE_SECRET && env.PLANS_KV && env.GMAIL_SCRIPT_URL && env.GMAIL_SCRIPT_SECRET);
 const baseUrl = env => env.PAYPAL_MODE === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
 
 async function token(env) {
@@ -50,21 +50,23 @@ async function sign(text, secret) {
 const escapeHtml = value => String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 
 async function sendCode(env, record) {
-  const name = record.name || 'there';
-  const safeName = escapeHtml(name);
-  const safePlan = escapeHtml(record.planName);
-  const safeKey = escapeHtml(record.key);
-  const safeExpiry = escapeHtml(new Date(record.expires).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }));
-  const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111"><div style="padding:26px 28px;background:#111;color:#fff;border-radius:16px 16px 0 0"><div style="font-size:12px;letter-spacing:2px">NEXRA.AI</div><h1 style="font-size:25px;margin:14px 0 0">Your plan is ready</h1></div><div style="padding:24px 28px;border:1px solid #e5e5e5;border-top:0;border-radius:0 0 16px 16px"><p>Hi ' + safeName + ',</p><p>Your <strong>' + safePlan + '</strong> plan is active. Paste this code into Nexra.Ai to unlock it:</p><p style="padding:16px;background:#f4f4f2;border:1px solid #e4e4e0;border-radius:10px;font:600 16px monospace;word-break:break-all">' + safeKey + '</p><p>This code is active until <strong>' + safeExpiry + '</strong>. You can also recover your plan on the site with this email address.</p><p style="color:#666;font-size:13px">If you did not make this purchase, reply to this email for help.</p></div></div>';
-  const text = 'Hi ' + name + ',\n\nYour ' + record.planName + ' plan is active. Paste this code into Nexra.Ai to unlock it:\n\n' + record.key + '\n\nThis code is active until ' + new Date(record.expires).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) + '.\n';
-  const response = await fetch('https://api.resend.com/emails', {
+  const response = await fetch(env.GMAIL_SCRIPT_URL, {
     method: 'POST',
-    headers: { authorization: 'Bearer ' + env.RESEND_API_KEY, 'content-type': 'application/json', 'Idempotency-Key': 'nexra-purchase-' + record.orderId },
-    body: JSON.stringify({ from: env.NEXRA_FROM_EMAIL, to: [record.email], subject: 'Your Nexra.Ai ' + record.planName + ' access code', html, text })
+    headers: { 'content-type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({
+      token: env.GMAIL_SCRIPT_SECRET,
+      orderId: record.orderId,
+      name: record.name,
+      email: record.email,
+      planName: record.planName,
+      period: record.period,
+      key: record.key,
+      expires: record.expires
+    })
   });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error('Email delivery failed.');
-  return data.id || true;
+  if (!response.ok || !data.ok) throw new Error('Gmail delivery failed.');
+  return true;
 }
 
 async function captureOrder(env, orderId) {

@@ -1,27 +1,38 @@
 # Automated Nexra checkout
 
-The site can use PayPal Orders v2 for checkout and Resend for transactional email. With the required Cloudflare settings in place, a successful purchase is captured on PayPal's return to the site, the buyer's PayPal name and email are recorded, a signed access code is created, the code is saved for plan lookup, and Resend emails the code to the buyer. The private admin page at /nexra-admin.html can show the latest purchases.
+After Cloudflare Pages has the required settings, customers can pay through PayPal Checkout. PayPal returns the buyer to Nexra, where the server captures and verifies the payment, creates a signed access code, and saves the buyer's name, email, package, and code. A Google Apps Script mailer sends that code from the Google account that owns the script. The private admin page at /nexra-admin.html lists recent completed purchases.
 
-## Cloudflare Pages settings
+## 1. Set up the Gmail sender
 
-Add these under Workers & Pages → nexra-site → Settings → Variables and Secrets:
+1. Sign in to Google as the Nexra Gmail account and create a project at script.google.com.
+2. Add the contents of apps-script/Code.gs to the project.
+3. In the Apps Script project settings, add a Script Property named NEXRA_SHARED_SECRET. Use a long random value and keep it private.
+4. Deploy → New deployment → Web app. Set “Execute as” to yourself and access to “Anyone”. Authorize the script to send email. Copy the deployed URL ending in /exec; do not use a /dev test URL.
+5. Keep the shared secret private. The web app is publicly reachable, but it sends only when the request includes this secret.
+
+A personal Gmail account's Apps Script quota is currently 100 email recipients per day. Google can change quotas, and sending stops until the quota resets if it is reached. See Google's current quota table for details.
+
+## 2. Set up PayPal
+
+1. In PayPal Developer, create or choose a REST app for the Nexra seller account.
+2. Use sandbox credentials first. Verify a test checkout for each plan and billing period before switching to live credentials.
+
+## 3. Configure Cloudflare Pages
+
+In Workers & Pages → nexra-site → Settings → Variables and Secrets, add:
 
 - PAYPAL_CLIENT_ID — PayPal REST app client ID.
 - PAYPAL_CLIENT_SECRET — PayPal REST app secret. Store as a secret.
 - PAYPAL_MODE — sandbox while testing, then live for real purchases.
-- RESEND_API_KEY — Resend sending API key. Store as a secret.
-- NEXRA_FROM_EMAIL — verified sender, for example Nexra.Ai <codes@your-verified-domain>.
-- LICENSE_SECRET — existing HMAC signing secret used by plan codes.
-- ADMIN_PASSWORD — existing password for /nexra-admin.html.
+- GMAIL_SCRIPT_URL — the deployed Apps Script URL ending in /exec.
+- GMAIL_SCRIPT_SECRET — the same value as the Apps Script property NEXRA_SHARED_SECRET. Store as a secret.
+- LICENSE_SECRET — the existing HMAC signing secret used for plan codes.
+- ADMIN_PASSWORD — the existing password for the private admin page.
 
-Bind the existing Workers KV namespace as PLANS_KV. The automatic flow requires it so purchases can be safely recorded and customers can use the site's “Find my plan” feature.
+Bind the existing Workers KV namespace as PLANS_KV. The automatic flow needs it to track captured orders and allow customers to retrieve their plan by email. Trigger a new Pages deployment after settings are saved.
 
-## Provider setup
+## How checkout works
 
-1. In PayPal Developer, create or choose a REST app for the Nexra seller account. Use sandbox credentials first. Copy its client ID and secret into the Cloudflare settings above.
-2. In Resend, verify a sending domain and create an API key with sending access. Set the sender address to a mailbox on that verified domain.
-3. Set the Cloudflare variables for the environment used by the Pages deployment. Verify a sandbox purchase of each plan and period before switching PAYPAL_MODE and the PayPal credentials to live.
+The live flow uses PayPal's server-side create, approval, and capture steps. It verifies the captured USD price against Nexra's plan table before generating a code. The previous PayPal.me and manual code process remains available until all required Cloudflare settings are present.
 
-The site keeps its existing PayPal.me and manual code flow available until the automatic checkout settings are complete. The automatic flow uses PayPal's server-side create, approval, and capture steps, then sends the email through Resend's API.
-
-If Resend is unavailable after capture, the confirmation page still displays the code and the private admin page shows the purchase with an email status that needs attention.
+After capture, the code is displayed to the customer and emailed to the PayPal account email. The admin page shows the buyer's name, email, package, payment amount, and code. If sending fails, the code remains visible and the purchase is marked as needing email attention.
