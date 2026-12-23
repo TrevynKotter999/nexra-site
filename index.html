@@ -50,13 +50,14 @@ header a{text-decoration:none;font-weight:500}
 @media(max-width:1100px){#side{position:static;width:auto;display:flex;overflow-x:auto;margin:10px 12px;gap:4px}#side strong,#side small{display:none}#side a{white-space:nowrap}}
 </style>
 <nav id="side" aria-label="What Nexra.Ai can do"><strong>What it can do</strong>
+<p class="dim" style="font-size:.78rem;padding:0 10px 8px;margin:0">These explain each feature. Already unlocked? They'll take you straight to the working editor instead.</p>
 <a href="#feat-highlights">Find highlights<small>Free</small></a>
 <a href="#feat-vertical">Make vertical clips<small>Free</small></a>
 <a href="#ytForm">YouTube download help<small>Free</small></a>
-<a href="#feat-captions">Auto captions<small>1 free, then Base</small></a>
-<a href="#feat-facecam">Facecam layout<small>Pro and Max</small></a>
-<a href="#feat-hook">Hook titles<small>Pro and Max</small></a>
-<a href="#feat-saveall">Save all clips<small>Pro and Max</small></a>
+<a href="#feat-captions" data-gate="captions">Auto captions<small>1 free, then Base</small></a>
+<a href="#feat-facecam" data-gate="cam">Facecam layout<small>Pro and Max</small></a>
+<a href="#feat-hook" data-gate="hook">Hook titles<small>Pro and Max</small></a>
+<a href="#feat-saveall" data-gate="batch">Save all clips<small>Pro and Max</small></a>
 <a href="#pricing">Plans and pricing</a>
 <a href="#chat" id="sideAsk">Ask a question</a>
 </nav>
@@ -268,6 +269,10 @@ function setPlan(id) {
   $('planNote').textContent = planId === 'free' ? 'Upload a video above, then these options turn on as you upgrade.' : 'You\'re on the ' + plan.name + ' plan \u2014 the options above with no "(Pro)"/"(Base)" tag are unlocked for you.';
   showUsage();
 }
+document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
+  const gate = a.dataset.gate, unlocked = gate === 'captions' ? (plan.captions || freeCaption()) : plan[gate];
+  if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
+});
 document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
   if (!PAYPAL_USERNAME) return $('keyMsg').textContent = 'Payments are not set up yet.';
   window.open('https://paypal.me/' + PAYPAL_USERNAME + '/' + b.dataset.amt, '_blank', 'noopener');
