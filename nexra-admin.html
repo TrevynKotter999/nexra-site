@@ -15,6 +15,12 @@ button:disabled{opacity:.5;cursor:default}
 #out{margin-top:16px;padding:12px;border-radius:8px;background:#f5f5f5;word-break:break-all;font-weight:600;min-height:1.2em}
 p.dim{color:#666;font-size:.9rem}
 </style>
+<style>
+#purchases{display:grid;gap:8px;margin-top:12px}
+.purchase-row{padding:12px;border:1px solid #e3e3e0;border-radius:10px;background:#fafaf9;font-size:.88rem}
+.purchase-row strong,.purchase-row code{display:block;margin-top:4px}
+.purchase-row small{color:#666}
+</style>
 </head>
 <body>
 <main>
@@ -32,6 +38,10 @@ p.dim{color:#666;font-size:.9rem}
 <div id="out" role="status"></div>
 <p class="dim" id="savedMsg"></p>
 <p class="dim">Copy this code to the customer. It stops working on its own once the period is up &mdash; they'll need a new one to continue.</p>
+<h2 style="margin-top:34px">Recent purchases</h2>
+<p class="dim">Completed automated PayPal purchases appear here with the customer's details and code.</p>
+<button type="button" id="loadPurchases">Load recent purchases</button>
+<div id="purchases" aria-live="polite"></div>
 </main>
 <script>
 document.getElementById('go').onclick = async () => {
@@ -55,6 +65,30 @@ document.getElementById('go').onclick = async () => {
       : '';
   } catch { out.textContent = 'Could not reach the server.'; }
   btn.disabled = false;
+};
+
+document.getElementById('loadPurchases').onclick = async () => {
+  const button = document.getElementById('loadPurchases'), list = document.getElementById('purchases');
+  button.disabled = true; list.textContent = 'Loading recent purchases...';
+  try {
+    const r = await fetch('/api/admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: document.getElementById('pw').value, action: 'list-purchases' }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Could not load purchases.');
+    list.replaceChildren();
+    if (!d.purchases.length) { list.textContent = 'No completed automated purchases yet.'; return; }
+    for (const p of d.purchases) {
+      const row = document.createElement('div'); row.className = 'purchase-row';
+      const who = document.createElement('strong'); who.textContent = (p.name || 'Nexra customer') + ' · ' + p.email;
+      const details = document.createElement('div'); details.textContent = p.planName + ' · ' + p.period + ' · 
+</body>
+</html>
+ + p.amount + ' USD';
+      const state = document.createElement('small'); state.textContent = 'Paid ' + new Date(p.paidAt).toLocaleString() + ' · code email ' + (p.emailSent ? 'sent' : 'needs attention');
+      const code = document.createElement('code'); code.textContent = p.key;
+      row.append(who, details, state, code); list.append(row);
+    }
+  } catch (e) { list.textContent = e.message || 'Could not load purchases.'; }
+  finally { button.disabled = false; }
 };
 </script>
 </body>

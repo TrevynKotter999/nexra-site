@@ -17,6 +17,17 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Bad request.' }, 400); }
   if (body.password !== env.ADMIN_PASSWORD) return json({ error: 'Wrong password.' }, 403);
+  if (body.action === 'list-purchases') {
+    if (!env.PLANS_KV) return json({ error: 'Purchase history needs the PLANS_KV binding.' }, 503);
+    try {
+      const page = await env.PLANS_KV.list({ prefix: 'purchase:', limit: 1000 });
+      const purchases = (await Promise.all(page.keys.map(async item => {
+        const value = await env.PLANS_KV.get(item.name, 'json');
+        return value && value.orderId ? value : null;
+      }))).filter(Boolean).sort((a, b) => b.paidAt - a.paidAt).slice(0, 100);
+      return json({ purchases });
+    } catch { return json({ error: 'Could not read purchase history.' }, 503); }
+  }
   if (!['base', 'pro', 'max'].includes(body.plan)) return json({ error: 'Choose a plan.' }, 400);
 
   const days = body.period === 'year' ? 365 : 30;
