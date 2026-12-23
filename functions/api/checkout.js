@@ -75,7 +75,7 @@ async function captureOrder(env, orderId) {
     try {
       order = await paypal(env, accessToken, '/v2/checkout/orders/' + encodeURIComponent(orderId) + '/capture', {
         method: 'POST',
-        headers: { 'PayPal-Request-Id': 'nexra-capture-' + orderId },
+        headers: { 'PayPal-Request-Id': 'nc-' + orderId },
         body: '{}'
       });
     } catch {
@@ -127,7 +127,7 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
   if (body.action === 'capture') {
     try { return await captureOrder(env, String(body.orderId || '')); }
-    catch { return json({ error: 'Payment confirmation is temporarily unavailable. Your payment was not changed; please contact Nexra support.' }, 502); }
+    catch { return json({ error: 'We could not confirm the payment yet. Check your PayPal activity and contact Nexra support if it shows as completed.' }, 502); }
   }
   if (body.action !== 'create') return json({ error: 'Invalid checkout action.' }, 400);
   const plan = PLANS[body.plan];
@@ -139,7 +139,7 @@ export async function onRequestPost({ request, env }) {
     const customId = 'nexra:' + body.plan + ':' + period;
     const order = await paypal(env, accessToken, '/v2/checkout/orders', {
       method: 'POST',
-      headers: { 'PayPal-Request-Id': 'nexra-order-' + crypto.randomUUID() },
+      headers: { 'PayPal-Request-Id': crypto.randomUUID() },
       body: JSON.stringify({
         intent: 'CAPTURE',
         purchase_units: [{

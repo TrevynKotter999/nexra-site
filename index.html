@@ -326,6 +326,7 @@ document.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => {
       const manualUrl = 'https://paypal.me/' + PAYPAL_USERNAME + '/' + b.dataset.amt;
       if (manualWindow) { manualWindow.opener = null; manualWindow.location.href = manualUrl; } else location.href = manualUrl;
       $('keyMsg').textContent = 'After PayPal confirms your payment, email ' + (CONTACT || 'the site owner') + ' with the email you paid from to get your unlock code.';
+      b.disabled = false;
       return;
     }
     const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'create', plan: b.dataset.pay, period: b.dataset.period }) });
