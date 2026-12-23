@@ -50,13 +50,13 @@ header a{text-decoration:none;font-weight:500}
 @media(max-width:1100px){#side{position:static;width:auto;display:flex;overflow-x:auto;margin:10px 12px;gap:4px}#side strong,#side small{display:none}#side a{white-space:nowrap}}
 </style>
 <nav id="side" aria-label="What Nexra.Ai can do"><strong>What it can do</strong>
-<a href="#studio">Find highlights<small>Free</small></a>
-<a href="#studio">Make vertical clips<small>Free</small></a>
+<a href="#feat-highlights">Find highlights<small>Free</small></a>
+<a href="#feat-vertical">Make vertical clips<small>Free</small></a>
 <a href="#ytForm">YouTube download help<small>Free</small></a>
-<a href="#studio">Auto captions<small>1 free, then Base</small></a>
-<a href="#studio">Facecam layout<small>Pro and Max</small></a>
-<a href="#studio">Hook titles<small>Pro and Max</small></a>
-<a href="#studio">Save all clips<small>Pro and Max</small></a>
+<a href="#feat-captions">Auto captions<small>1 free, then Base</small></a>
+<a href="#feat-facecam">Facecam layout<small>Pro and Max</small></a>
+<a href="#feat-hook">Hook titles<small>Pro and Max</small></a>
+<a href="#feat-saveall">Save all clips<small>Pro and Max</small></a>
 <a href="#pricing">Plans and pricing</a>
 <a href="#chat" id="sideAsk">Ask a question</a>
 </nav>
@@ -142,6 +142,58 @@ header a{text-decoration:none;font-weight:500}
 <div class="card"><h3>Made for streamers</h3><p>Show your camera above your gameplay and add an attention-grabbing title.</p></div>
 </div>
 </div></section>
+
+<style>
+.tourItem{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:44px 0;border-top:1px solid #eee}
+.tourItem:first-of-type{border-top:0}
+.tourItem.rev .tourViz{order:2}
+@media(max-width:760px){.tourItem{grid-template-columns:1fr}.tourItem.rev .tourViz{order:0}}
+.tourItem h3{font-size:1.5rem;margin-bottom:8px}
+.tourViz{border-radius:20px;padding:28px;display:flex;align-items:center;justify-content:center;min-height:210px}
+.vizWave{background:#f2f2f2}
+.vizWave .bars{display:flex;align-items:flex-end;gap:7px;height:110px}
+.vizWave .bars span{width:12px;border-radius:7px;background:#ddd;display:block}
+.vizWave .bars span.hi{background:#0a0a0a}
+.vizCrop{background:#f2f2f2;position:relative}
+.vizCrop .land{width:230px;height:130px;background:#dcdcdc;border-radius:10px}
+.vizCrop .frame{position:absolute;width:74px;height:132px;border:3px solid #0a0a0a;border-radius:10px;background:rgba(255,255,255,.55)}
+.vizCaption{background:#0a0a0a;border-radius:20px}
+.vizCaption .cap{font-size:1.7rem;font-weight:800;text-align:center;line-height:1.35;color:#fff}
+.vizCaption .cap span{color:#2ecc71}
+.vizCam{background:#f2f2f2;position:relative}
+.vizCam .game{width:230px;height:144px;background:#dcdcdc;border-radius:12px}
+.vizCam .cam{position:absolute;top:34px;left:calc(50% - 115px + 14px);width:66px;height:66px;border-radius:50%;background:#0a0a0a;border:3px solid #fff}
+.vizHook .phone{width:150px;height:250px;background:#fff;border:3px solid #0a0a0a;border-radius:18px;position:relative;overflow:hidden}
+.vizHook .banner{position:absolute;top:0;left:0;right:0;background:#0a0a0a;color:#fff;font-weight:800;text-align:center;padding:12px 8px;font-size:.85rem;line-height:1.3}
+.vizGrid .g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.vizGrid .g div{width:74px;height:74px;background:#dcdcdc;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#2ecc71;font-weight:800}
+</style>
+<section id="tour" class="wrap">
+<div class="tourItem" id="feat-highlights">
+<div><h3>Finds the best moments on its own</h3><p class="dim">Nexra.Ai scans your whole recording's loudness and points out where the energy jumps &mdash; big plays, reactions, laughs &mdash; so you're not scrubbing through hours of footage looking for the good parts.</p></div>
+<div class="tourViz vizWave"><div class="bars"><span style="height:30%"></span><span style="height:45%"></span><span class="hi" style="height:95%"></span><span style="height:35%"></span><span style="height:55%"></span><span class="hi" style="height:100%"></span><span style="height:40%"></span><span style="height:25%"></span></div></div>
+</div>
+<div class="tourItem rev" id="feat-vertical">
+<div class="tourViz vizCrop"><div class="land"></div><div class="frame"></div></div>
+<div><h3>Reframes any video to vertical</h3><p class="dim">Drop in a widescreen recording and Nexra.Ai crops it to fit TikTok, Shorts and Reels. Drag the crop line yourself any time you want more control over what stays in frame.</p></div>
+</div>
+<div class="tourItem" id="feat-captions">
+<div><h3>Bold, word-by-word captions</h3><p class="dim">Every clip can get captions that light up word by word as they're spoken &mdash; the same punchy style you see on the biggest clip channels. Fix any line before you save.</p></div>
+<div class="tourViz vizCaption"><div class="cap">wait for <span>this</span> part</div></div>
+</div>
+<div class="tourItem rev" id="feat-facecam">
+<div class="tourViz vizCam"><div class="game"></div><div class="cam"></div></div>
+<div><h3>Facecam over gameplay <small class="dim">Pro and Max</small></h3><p class="dim">If your recording has a facecam, Nexra.Ai can box it up on top of your gameplay, sized and placed wherever you click.</p></div>
+</div>
+<div class="tourItem" id="feat-hook">
+<div><h3>Hook titles that stop the scroll <small class="dim">Pro and Max</small></h3><p class="dim">Add a short line across the top of your clip, like &ldquo;wait for the ending...&rdquo;, to give viewers a reason to keep watching.</p></div>
+<div class="tourViz vizHook"><div class="phone"><div class="banner">wait for the ending...</div></div></div>
+</div>
+<div class="tourItem rev" id="feat-saveall">
+<div class="tourViz vizGrid"><div class="g"><div>&#10003;</div><div>&#10003;</div><div>&#10003;</div><div>&#10003;</div></div></div>
+<div><h3>Save every clip in one click <small class="dim">Pro and Max</small></h3><p class="dim">Once Nexra.Ai finds your highlights, export all of them at once instead of saving them one at a time.</p></div>
+</div>
+</section>
 
 <style>
 .plan{display:flex;flex-direction:column}
