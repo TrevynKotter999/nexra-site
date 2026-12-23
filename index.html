@@ -110,16 +110,17 @@ header a{text-decoration:none;font-weight:500}
 <div class="clips" id="list"></div>
 <div class="row group"><span>Start</span><button data-nudge="start" data-by="-5">-5s</button><button data-nudge="start" data-by="5">+5s</button><span>End</span><button data-nudge="end" data-by="-5">-5s</button><button data-nudge="end" data-by="5">+5s</button><button id="add">Add clip from here</button></div>
 <div class="group">
-<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">720p</option><option value="1080">1080p (Base)</option></select></label></div>
+<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">720p</option><option value="1080" id="qOpt">1080p (Base)</option></select></label></div>
 <label id="posWrap">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
 <div id="camWrap" hidden><p class="dim">Click your facecam in the picture below.</p><canvas id="cam" width="480" height="270"></canvas><label>Facecam box size<input type="range" id="camSize" min="10" max="60" value="28"></label></div>
 </div>
-<div class="group"><label>Hook title (Pro)<input type="text" id="hook" maxlength="60" placeholder="Wait for the ending..."></label></div>
+<div class="group"><label><span id="hookLbl">Hook title (Pro)</span><input type="text" id="hook" maxlength="60" placeholder="Wait for the ending..."></label></div>
 <div class="group">
-<div class="row"><button id="caption">Add captions</button><label>Style <select id="style"><option value="highlight">Word highlight</option><option value="clean">Clean</option><option value="pop">Yellow pop (Pro)</option><option value="box">Black box (Pro)</option></select></label></div>
+<div class="row"><button id="caption">Add captions</button><label>Style <select id="style"><option value="highlight">Word highlight</option><option value="clean">Clean</option><option value="pop" id="popOpt">Yellow pop (Pro)</option><option value="box" id="boxOpt">Black box (Pro)</option></select></label></div>
 <div id="words"></div>
 </div>
 <div class="row group"><button id="play">Play preview</button><button class="dark" id="export">Save clip</button><button id="all">Save all (Pro)</button></div>
+<p class="dim" id="planNote" style="margin-top:8px"></p>
 </div>
 <canvas id="preview" width="540" height="960" aria-label="Vertical preview"></canvas>
 </div>
@@ -258,6 +259,13 @@ function setPlan(id) {
   if (!plan.hook) $('hook').value = '';
   document.querySelectorAll('[data-pay]').forEach(b => b.disabled = b.dataset.pay === planId);
   $('copyKey').hidden = planId === 'free';
+  $('camOpt').textContent = 'Facecam on top' + (plan.cam ? '' : ' (Pro)');
+  $('qOpt').textContent = '1080p' + (plan.res >= 1080 ? '' : ' (Base)');
+  $('popOpt').textContent = 'Yellow pop' + (plan.styles ? '' : ' (Pro)');
+  $('boxOpt').textContent = 'Black box' + (plan.styles ? '' : ' (Pro)');
+  $('hookLbl').textContent = 'Hook title' + (plan.hook ? '' : ' (Pro)');
+  $('all').textContent = 'Save all' + (plan.batch ? '' : ' (Pro)');
+  $('planNote').textContent = planId === 'free' ? 'Upload a video above, then these options turn on as you upgrade.' : 'You\'re on the ' + plan.name + ' plan \u2014 the options above with no "(Pro)"/"(Base)" tag are unlocked for you.';
   showUsage();
 }
 document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
