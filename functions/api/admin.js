@@ -36,7 +36,7 @@ export async function onRequestPost({ request, env }) {
 
   const email = String(body.email || '').trim().toLowerCase();
   const name = String(body.name || 'there').trim().slice(0, 120) || 'there';
-  if (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) return json({ error: 'Enter a valid customer email.' }, 400);
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Enter a valid customer email.' }, 400);
   let saved = false;
   if (email && env.PLANS_KV) {
     const ttl = Math.max(60, Math.floor((expiry - Date.now()) / 1000));
