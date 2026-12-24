@@ -304,84 +304,24 @@ document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
   const gate = a.dataset.gate, unlocked = gate === 'captions' ? (plan.captions || freeCaption()) : plan[gate];
   if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
 });
-let autoCheckoutReady = false;
 async function refreshCheckoutAvailability() {
-  try {
-    const r = await fetch('/api/checkout', { cache: 'no-store' });
-    const d = r.ok ? await r.json() : {};
-    autoCheckoutReady = !!d.ready;
-  } catch { autoCheckoutReady = false; }
-  $('paymentHelp').textContent = autoCheckoutReady
-    ? 'After PayPal confirms your purchase, Nexra.Ai will email your plan code to the address on your PayPal account.'
-    : 'Checkout automation is being set up. For now, after paying with PayPal, email ' + (CONTACT || 'the site owner') + ' with the email you paid from to receive your one-time code.';
-  return autoCheckoutReady;
+  $('paymentHelp').textContent = 'Pay with PayPal, then email ' + CONTACT + ' with the email you paid from and the plan and payment period. After the payment is confirmed, Nexra will send your unlock code by email.';
+  return false;
 }
-document.querySelectorAll('[data-pay]').forEach(b => b.onclick = async () => {
-  const manualWindow = window.open('about:blank', '_blank');
-  b.disabled = true;
-  $('keyMsg').textContent = 'Preparing secure checkout...';
-  try {
-    if (!(await refreshCheckoutAvailability())) {
-      if (!PAYPAL_USERNAME) throw new Error('Payments are not set up yet.');
-      const manualUrl = 'https://paypal.me/' + PAYPAL_USERNAME + '/' + b.dataset.amt;
-      if (manualWindow) { manualWindow.opener = null; manualWindow.location.href = manualUrl; } else location.href = manualUrl;
-      $('keyMsg').textContent = 'After PayPal confirms your payment, email ' + (CONTACT || 'the site owner') + ' with the email you paid from to get your unlock code.';
-      b.disabled = false;
-      return;
-    }
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'create', plan: b.dataset.pay, period: b.dataset.period }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || 'Could not start PayPal checkout.');
-    if (manualWindow) manualWindow.close();
-    location.href = d.approveUrl;
-  } catch (e) {
-    if (manualWindow) manualWindow.close();
-    $('keyMsg').textContent = e.message || 'Could not start checkout. Please try again.';
-    b.disabled = false;
-  }
-});
-async function finishPayPalCheckout() {
-  const url = new URL(location.href);
-  const state = url.searchParams.get('checkout');
-  if (state === 'cancelled') {
-    $('keyMsg').textContent = 'Payment was cancelled. No charge was completed.';
-    url.searchParams.delete('checkout'); url.searchParams.delete('token');
-    history.replaceState(null, '', url.pathname + url.hash);
+document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
+  if (!PAYPAL_USERNAME) {
+    $('keyMsg').textContent = 'Payments are not set up yet. Please email ' + CONTACT + ' for help.';
     return;
   }
-  if (state !== 'return') { refreshCheckoutAvailability(); return; }
-  const orderId = url.searchParams.get('token');
-  url.searchParams.delete('checkout'); url.searchParams.delete('token'); url.searchParams.delete('PayerID');
-  history.replaceState(null, '', url.pathname + url.hash);
-  if (!orderId) { $('keyMsg').textContent = 'PayPal returned without an order number. Please contact ' + (CONTACT || 'the site owner') + '.'; return; }
-  $('keyMsg').textContent = 'Confirming your payment and preparing your code...';
-  try {
-    const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'capture', orderId }) });
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error || 'We could not confirm the payment.');
-    $('key').value = d.key;
-    $('findEmail').value = d.email;
-    store.set('nexra-key', d.key);
-    setPlan(d.plan);
-    $('keyMsg').textContent = d.emailSent
-      ? 'Thanks, ' + (d.name || 'there') + '. Your ' + d.planName + ' code was sent to ' + d.email + ' and is ready to paste above.'
-      : 'Thanks, ' + (d.name || 'there') + '. Your ' + d.planName + ' code is ready to paste above. Email delivery needs attention, so keep this code: ' + d.key;
-    $('keyMsg').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } catch (e) {
-    $('keyMsg').textContent = e.message || 'We could not confirm your payment. Please contact ' + (CONTACT || 'the site owner') + '.';
-  }
+  const manualUrl = 'https://paypal.me/' + PAYPAL_USERNAME + '/' + b.dataset.amt;
+  window.open(manualUrl, '_blank', 'noopener');
+  $('keyMsg').textContent = 'After you pay, email ' + CONTACT + ' with the email you paid from and your ' + b.dataset.pay + ' ' + b.dataset.period + ' plan. Your code will be sent after payment is confirmed.';
+});
+
+async function finishPayPalCheckout() {
+  refreshCheckoutAvailability();
 }
-refreshCheckoutAvailability();
-finishPayPalCheckout();
-async function unlock(query) {
-  try {
-    const r = await fetch('/api/plan?' + query);
-    const d = await r.json();
-    if (!r.ok) throw new Error(d.error);
-    store.set('nexra-key', d.key); setPlan(d.plan);
-    $('keyMsg').textContent = PLANS[d.plan].name + ' is unlocked. Copy your key to use it on another device.';
-  } catch (e) { $('keyMsg').textContent = e.message && !e.message.includes('JSON') ? e.message : 'Could not check your plan right now.'; }
-}
+
 $('useKey').onclick = () => unlock('key=' + encodeURIComponent($('key').value.trim()));
 $('copyKey').onclick = () => navigator.clipboard.writeText(store.get('nexra-key') || '').then(() => $('keyMsg').textContent = 'Key copied.', () => $('keyMsg').textContent = store.get('nexra-key'));
 $('findPlan').onclick = async () => {
