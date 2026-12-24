@@ -322,6 +322,21 @@ async function finishPayPalCheckout() {
   refreshCheckoutAvailability();
 }
 
+async function unlock(query) {
+  const status = $('keyMsg');
+  status.textContent = 'Checking code...';
+  try {
+    const response = await fetch('/api/plan?' + query, { cache: 'no-store' });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || 'That code was not accepted.');
+    if (!PLANS[result.plan]) throw new Error('That code did not return a valid plan.');
+    if (result.key) store.set('nexra-key', result.key);
+    setPlan(result.plan);
+    status.textContent = 'Your ' + PLANS[result.plan].name + ' plan is unlocked.';
+  } catch (error) {
+    status.textContent = error.message || 'Could not check that code right now.';
+  }
+}
 $('useKey').onclick = () => unlock('key=' + encodeURIComponent($('key').value.trim()));
 $('copyKey').onclick = () => navigator.clipboard.writeText(store.get('nexra-key') || '').then(() => $('keyMsg').textContent = 'Key copied.', () => $('keyMsg').textContent = store.get('nexra-key'));
 $('findPlan').onclick = async () => {
