@@ -26,9 +26,33 @@ function doPost(e) {
       const sentKey = 'sent_' + orderId;
       const props = PropertiesService.getScriptProperties();
       if (props.getProperty(sentKey) === key) return json_({ ok: true, alreadySent: true });
-      if (MailApp.getRemainingDailyQuota() < 1) return json_({ ok: false, error: 'daily_quota_reached' });
+      if (MailApp.getRemainingDailyQuota() < 2) return json_({ ok: false, error: 'daily_quota_reached' });
 
     const expiryText = Utilities.formatDate(new Date(expires), 'Etc/UTC', 'MMMM d, yyyy');
+    const amounts = {
+      Base: { month: '$10.99', year: '$121.88' },
+      Pro: { month: '$20.99', year: '$241.88' },
+      Max: { month: '$29.99', year: '$349.88' }
+    };
+    const amount = amounts[planName][period];
+    const ownerSubject = 'NEXRA ORDER CONFIRMED | ' + planName + ' | ' + period;
+    const ownerBody = 'A Nexra purchase was confirmed manually in PayPal and a code was issued.\\n\\n' +
+      'Customer: ' + name + '\\n' +
+      'Customer email: ' + email + '\\n' +
+      'Plan: ' + planName + '\\n' +
+      'Payment period: ' + period + '\\n' +
+      'Amount: ' + amount + ' USD\\n' +
+      'Order reference: ' + orderId + '\\n' +
+      'Code expires: ' + expiryText + '\\n\\n' +
+      'The customer access code was sent in a separate email.';
+    MailApp.sendEmail({
+      to: 'nexraclipping.ai@gmail.com',
+      subject: ownerSubject,
+      body: ownerBody,
+      name: 'Nexra Orders',
+      replyTo: 'nexraclipping.ai@gmail.com'
+    });
+
     const subject = 'Your Nexra.Ai ' + planName + ' access code';
     const plain = 'Hi ' + name + ',\n\nYour ' + planName + ' plan is ready. Paste this code into Nexra.Ai to unlock it:\n\n' + key + '\n\nThis code is active until ' + expiryText + '. You can recover your plan on the site using this email address.\n\nIf you did not make this purchase, reply to this email for help.';
     const html = '<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#111"><div style="padding:26px 28px;background:#111;color:#fff;border-radius:16px 16px 0 0"><div style="font-size:12px;letter-spacing:2px">NEXRA.AI</div><h1 style="font-size:25px;margin:14px 0 0">Your plan is ready</h1></div><div style="padding:24px 28px;border:1px solid #e5e5e5;border-top:0;border-radius:0 0 16px 16px"><p>Hi ' + escape_(name) + ',</p><p>Your <strong>' + escape_(planName) + '</strong> plan is ready. Paste this code into Nexra.Ai to unlock it:</p><p style="padding:16px;background:#f4f4f2;border:1px solid #e4e4e0;border-radius:10px;font:600 16px monospace;word-break:break-all">' + escape_(key) + '</p><p>This code is active until <strong>' + escape_(expiryText) + '</strong>. You can recover your plan on the site using this email address.</p><p style="color:#666;font-size:13px">If you did not make this purchase, reply to this email for help.</p></div></div>';
