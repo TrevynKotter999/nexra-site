@@ -120,7 +120,8 @@ async function captureOrder(env, orderId) {
 }
 
 export async function onRequestGet({ env }) {
-  return json({ ready: ready(env) });
+  // clientId is PayPal's public "client ID" (meant to be embedded in web pages), not the secret.
+  return json({ ready: ready(env), clientId: ready(env) ? env.PAYPAL_CLIENT_ID : null });
 }
 
 export async function onRequestPost({ request, env }) {

@@ -240,9 +240,9 @@ header a{text-decoration:none;font-weight:500}
 <p class="dim">Start free, then choose the clip limits and tools that fit how you post.</p>
 <div class="grid">
 <div class="card plan"><p class="plan-kicker">EXPLORE THE EDITOR</p><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 30 sec</li><li>720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
-<div class="card plan"><p class="plan-kicker">FOR REGULAR UPLOADS</p><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark" data-pay="base" data-period="month" data-amt="10.99">Pay $10.99 with PayPal</button><button data-pay="base" data-period="year" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button></div>
-<div class="card plan best"><p class="plan-kicker">FOR YOUR NEXT GROWTH STAGE</p><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark" data-pay="pro" data-period="month" data-amt="20.99">Pay $20.99 with PayPal</button><button data-pay="pro" data-period="year" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button></div>
-<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><button data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button></div>
+<div class="card plan"><p class="plan-kicker">FOR REGULAR UPLOADS</p><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark manual-pay" data-pay="base" data-period="month" data-amt="10.99">Pay $10.99 with PayPal</button><div class="pp-slot" data-plan="base" data-period="month" hidden></div><button class="manual-pay" data-pay="base" data-period="year" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="base" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan best"><p class="plan-kicker">FOR YOUR NEXT GROWTH STAGE</p><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark manual-pay" data-pay="pro" data-period="month" data-amt="20.99">Pay $20.99 with PayPal</button><div class="pp-slot" data-plan="pro" data-period="month" hidden></div><button class="manual-pay" data-pay="pro" data-period="year" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="pro" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button class="manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you.</p></div>
@@ -304,9 +304,55 @@ document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
   const gate = a.dataset.gate, unlocked = gate === 'captions' ? (plan.captions || freeCaption()) : plan[gate];
   if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
 });
+function loadScript(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = resolve; s.onerror = () => reject(new Error('load failed'));
+    document.head.appendChild(s);
+  });
+}
 async function refreshCheckoutAvailability() {
-  $('paymentHelp').textContent = 'Pay with PayPal, then email ' + CONTACT + ' with the email you paid from and your plan and payment period. I will confirm the payment in PayPal, then your unlock code will be emailed to you.';
-  return false;
+  let config;
+  try { config = await (await fetch('/api/checkout', { cache: 'no-store' })).json(); } catch { config = null; }
+  if (!config?.ready || !config.clientId) return false; // manual PayPal.me flow below stays as the fallback
+  try {
+    await loadScript('https://www.paypal.com/sdk/js?client-id=' + encodeURIComponent(config.clientId) + '&currency=USD&intent=capture&components=buttons');
+  } catch { return false; }
+  if (!window.paypal?.Buttons) return false;
+  let any = false;
+  for (const slot of document.querySelectorAll('.pp-slot')) {
+    const planKey = slot.dataset.plan, period = slot.dataset.period;
+    try {
+      await window.paypal.Buttons({
+        style: { height: 40, label: 'pay', tagline: false },
+        createOrder: async () => {
+          $('keyMsg').textContent = 'Starting checkout...';
+          const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'create', plan: planKey, period }) });
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok || !d.id) { $('keyMsg').textContent = d.error || 'Could not start checkout.'; throw new Error('create-failed'); }
+          return d.id;
+        },
+        onApprove: async data => {
+          $('keyMsg').textContent = 'Confirming your payment...';
+          try {
+            const r = await fetch('/api/checkout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'capture', orderId: data.orderID }) });
+            const d = await r.json().catch(() => ({}));
+            if (!r.ok || !d.ok) throw new Error(d.error || 'Could not confirm your payment.');
+            store.set('nexra-key', d.key); setPlan(d.plan);
+            $('keyMsg').textContent = PLANS[d.plan].name + ' is unlocked! ' + (d.emailSent ? 'Your code was also emailed to you.' : 'Copy your key below to keep it \u2014 the confirmation email had a hiccup.');
+          } catch (e) { $('keyMsg').textContent = (e.message && e.message !== 'create-failed' ? e.message : 'Payment may have gone through on PayPal, but Nexra could not confirm it.') + ' Email ' + CONTACT + ' with your PayPal receipt if your plan does not unlock.'; }
+        },
+        onCancel: () => { $('keyMsg').textContent = 'Checkout cancelled \u2014 you were not charged.'; },
+        onError: () => { $('keyMsg').textContent = 'PayPal checkout hit an error. Try again, or email ' + CONTACT + '.'; }
+      }).render(slot);
+      slot.hidden = false;
+      const manual = document.querySelector('.manual-pay[data-pay="' + planKey + '"][data-period="' + period + '"]');
+      if (manual) manual.hidden = true;
+      any = true;
+    } catch { /* leave this one's manual button in place */ }
+  }
+  if (any) $('paymentHelp').textContent = 'Pay with PayPal above \u2014 your plan unlocks instantly and a copy of your code is emailed to you.';
+  return any;
 }
 document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
   if (!PAYPAL_USERNAME) {
@@ -317,10 +363,7 @@ document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
   window.open(manualUrl, '_blank', 'noopener');
   $('keyMsg').textContent = 'After you pay, email ' + CONTACT + ' with the email you paid from and your ' + b.dataset.pay + ' ' + b.dataset.period + ' plan. Your code will be sent after payment is confirmed.';
 });
-
-async function finishPayPalCheckout() {
-  refreshCheckoutAvailability();
-}
+refreshCheckoutAvailability();
 
 async function unlock(query) {
   const status = $('keyMsg');
