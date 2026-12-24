@@ -245,7 +245,7 @@ header a{text-decoration:none;font-weight:500}
 <div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><button data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button></div>
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
-<p class="dim" id="paymentHelp" style="margin-bottom:0">Checkout automation is being set up. For now, after paying with PayPal, email <span id="contactSpot">the site owner</span> with the email you paid from to receive your one-time code.</p></div>
+<p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you.</p></div>
 <div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Have a license key or code? Enter it here" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
 <p class="dim" id="keyMsg" role="status"></p>
 <div class="row" style="margin-top:10px"><input type="email" id="findEmail" placeholder="Or find your plan by the email you paid with" style="max-width:420px"><button id="findPlan">Find my plan</button></div>
@@ -305,7 +305,7 @@ document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
   if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
 });
 async function refreshCheckoutAvailability() {
-  $('paymentHelp').textContent = 'Pay with PayPal, then email ' + CONTACT + ' with the email you paid from and the plan and payment period. After the payment is confirmed, Nexra will send your unlock code by email.';
+  $('paymentHelp').textContent = 'Pay with PayPal, then email ' + CONTACT + ' with the email you paid from and your plan and payment period. I will confirm the payment in PayPal, then your unlock code will be emailed to you.';
   return false;
 }
 document.querySelectorAll('[data-pay]').forEach(b => b.onclick = () => {
