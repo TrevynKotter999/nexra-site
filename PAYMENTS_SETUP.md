@@ -4,7 +4,7 @@ After Cloudflare Pages has the required settings, customers can pay through PayP
 
 ## Current setup
 
-The Google Apps Script mailer is deployed, and Cloudflare Pages Preview is configured with PayPal sandbox credentials and the mailer settings. The `sandbox-checkout` branch is for preview builds. Production credentials and settings have not been switched to live PayPal.
+The Google Apps Script mailer is deployed. Cloudflare Pages Preview has PayPal sandbox credentials, mailer settings, and the existing `nexra-plans` KV namespace bound as `PLANS_KV`. The `sandbox-checkout` branch is for preview builds. Production credentials and settings have not been switched to live PayPal.
 
 ## 1. Set up the Gmail sender
 
