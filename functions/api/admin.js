@@ -35,11 +35,35 @@ export async function onRequestPost({ request, env }) {
   const key = body.plan + '.' + expiry + '.' + await sign(body.plan + '.' + expiry, env.LICENSE_SECRET);
 
   const email = String(body.email || '').trim().toLowerCase();
+  const name = String(body.name || 'there').trim().slice(0, 120) || 'there';
+  if (email && !/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(email)) return json({ error: 'Enter a valid customer email.' }, 400);
   let saved = false;
   if (email && env.PLANS_KV) {
     const ttl = Math.max(60, Math.floor((expiry - Date.now()) / 1000));
     await env.PLANS_KV.put('email:' + email, JSON.stringify({ key, plan: body.plan, expires: expiry }), { expirationTtl: ttl });
     saved = true;
   }
-  return json({ key, expires: expiry, saved });
+  let emailSent = false;
+  if (email && env.GMAIL_SCRIPT_URL && env.GMAIL_SCRIPT_SECRET) {
+    try {
+      const orderId = 'manual-' + crypto.randomUUID();
+      const response = await fetch(env.GMAIL_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+          token: env.GMAIL_SCRIPT_SECRET,
+          orderId,
+          name,
+          email,
+          planName: body.plan[0].toUpperCase() + body.plan.slice(1),
+          period: body.period === 'year' ? 'year' : 'month',
+          key,
+          expires: expiry
+        })
+      });
+      const result = await response.json().catch(() => ({}));
+      emailSent = !!(response.ok && result.ok);
+    } catch { emailSent = false; }
+  }
+  return json({ key, expires: expiry, saved, emailSent });
 }
