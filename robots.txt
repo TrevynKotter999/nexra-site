@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /nexra-admin
+Disallow: /api/
+
+Sitemap: https://nexra-site-628.pages.dev/sitemap.xml
