@@ -607,6 +607,7 @@ if (new URLSearchParams(location.search).has('ytServer')) {
 }
 fetch('/api/yt-config').then(r => r.ok ? r.json() : null).then(cfg => {
   if (cfg?.ready && cfg.endpoint && !ytServer) ytServer = cfg.endpoint;
+  $('ytStudio').hidden = Boolean(ytServer);
   if (ytServer) $('ytMsg').textContent = 'Paste any YouTube link and press "Clip video" to fetch it and find highlights automatically.';
 }).catch(() => {});
 
@@ -654,6 +655,7 @@ $('ytForm').onsubmit = async e => {
   }
   $('ytFrame').src = 'https://www.youtube-nocookie.com/embed/' + id;
   $('ytStudio').href = 'https://studio.youtube.com/video/' + id + '/edit';
+  $('ytStudio').hidden = Boolean(ytServer);
 
   if (!ytServer) {
     $('ytMsg').textContent = 'Auto-fetch server is not connected yet. Open YouTube Studio below to download, then drop the file in.';
