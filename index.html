@@ -124,11 +124,13 @@ header a{text-decoration:none;font-weight:500}
 <section id="studio" class="wrap">
 <h2>Create your clips</h2>
 <p class="dim" id="usage"></p>
-<div class="card" style="margin-bottom:14px"><strong>Is your video on YouTube?</strong>
-<form id="ytForm" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button class="dark" id="ytBtn">Clip video</button></form>
-<p class="dim" id="ytMsg" style="margin:8px 0 0">Paste a YouTube link to load it into the clipper.</p>
+<div class="studio-inputs">
+<div class="card"><strong>Is your video on YouTube?</strong>
+<form id="ytForm" class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button class="dark" id="ytBtn">Clip video</button></form>
+<p class="dim" id="ytMsg" style="margin:10px 0 0">Paste a YouTube link to load it into the clipper.</p>
 <div id="ytBox" hidden><iframe id="ytFrame" title="Your YouTube video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:10px 0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn dark" id="ytStudio" target="_blank" rel="noopener">Open in YouTube Studio to download</a></div></div>
-<label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Download your stream from YouTube, Twitch or Kick first. Most video files work, including MP4 and MOV.</span></label>
+<label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Upload an MP4, MOV, MKV, WebM, or TS recording directly from your device.</span></label>
+</div>
 <div class="row" style="margin-top:14px">
 <label>Clip length <select id="len"><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="180">3 min</option><option value="600">10 min (Max)</option></select></label>
 <button class="dark" id="find" disabled>Find my clips</button>
@@ -1217,16 +1219,22 @@ header .logo img{width:128px;height:40px;object-fit:contain}
 .demo-phone{background:radial-gradient(circle at 50% 35%,#2b2b2b,#111 72%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 header .wrap{min-height:68px}
 header{border-bottom-color:rgba(0,0,0,.07)}
-#studio>.card{border-color:rgba(0,0,0,.1);box-shadow:0 14px 38px rgba(0,0,0,.06)}
-#drop{border-width:1.5px;border-color:rgba(0,0,0,.24);padding:46px 24px;border-radius:20px;background:linear-gradient(180deg,#fff,#f7f7f5);box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(0,0,0,.04)}
+#studio>.card,#studio .studio-inputs>.card{border-color:rgba(0,0,0,.1);box-shadow:0 14px 38px rgba(0,0,0,.06)}
+.studio-inputs{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;margin-bottom:16px}
+.studio-inputs>.card,#studio #drop{display:flex;flex-direction:column;justify-content:center;margin:0}
+#drop{border-width:1.5px;border-color:rgba(0,0,0,.24);padding:34px 24px;border-radius:20px;background:linear-gradient(180deg,#fff,#f7f7f5);box-shadow:inset 0 1px 0 #fff,0 10px 28px rgba(0,0,0,.04)}
 #drop:hover,#drop.over{border-color:#111;box-shadow:0 16px 36px rgba(0,0,0,.08),0 0 0 4px rgba(0,0,0,.04)}
 #features{border-top:1px solid #1e1e1e;border-bottom:1px solid #1e1e1e}
-#features .card{background:linear-gradient(160deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
-.tourItem{border-color:rgba(0,0,0,.08)}
+#features .grid{grid-template-columns:repeat(6,1fr);gap:18px}
+#features .card{grid-column:span 2;padding:28px;background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-color:rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+#features .card:nth-child(1),#features .card:nth-child(4){grid-column:span 4}
+.tourItem{background:#fff;border:1px solid rgba(0,0,0,.08)!important;border-radius:24px;padding:34px!important;margin-bottom:20px;box-shadow:0 16px 42px rgba(0,0,0,.05)}
+.tourItem:last-child{margin-bottom:0}
 .tourItem h3+small.dim{display:inline-block!important;padding:3px 10px;border-radius:999px;background:#111;color:#fff;font-size:.7rem;letter-spacing:.04em;margin-top:8px!important}
 .tourViz{border-radius:22px;border-color:rgba(0,0,0,.09);box-shadow:0 20px 50px rgba(0,0,0,.08),0 0 0 1px rgba(0,0,0,.04)}
 #pricing .plan.best{box-shadow:0 32px 68px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.14)}
 #chatBtn{border:1px solid rgba(255,255,255,.18);padding:11px 18px;font-size:.88rem;letter-spacing:-.01em}
+@media(max-width:780px){.studio-inputs{grid-template-columns:1fr}#features .grid{grid-template-columns:1fr}#features .card,#features .card:nth-child(1),#features .card:nth-child(4){grid-column:auto}.tourItem{padding:22px!important;border-radius:20px}}
 </style>
 <script>
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
