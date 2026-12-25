@@ -66,7 +66,7 @@ document.getElementById('go').onclick = async () => {
     document.getElementById('savedMsg').textContent = r.ok
       ? (d.emailSent
           ? 'Payment confirmed. Code emailed to ' + document.getElementById('email').value + '.'
-          : 'Code created, but email could not be sent. Copy it above and email it to the customer.')
+          : 'Code created, but email could not be sent' + (d.emailError ? ' (' + d.emailError + ')' : '') + '. Copy it above and email it to the customer.')
       : '';
   } catch { out.textContent = 'Could not reach the server.'; }
   btn.disabled = false;
@@ -84,10 +84,7 @@ document.getElementById('loadPurchases').onclick = async () => {
     for (const p of d.purchases) {
       const row = document.createElement('div'); row.className = 'purchase-row';
       const who = document.createElement('strong'); who.textContent = (p.name || 'Nexra customer') + ' · ' + p.email;
-      const details = document.createElement('div'); details.textContent = p.planName + ' · ' + p.period + ' · 
-</body>
-</html>
- + p.amount + ' USD';
+      const details = document.createElement('div'); details.textContent = p.planName + ' · ' + p.period + ' · $' + p.amount + ' USD';
       const state = document.createElement('small'); state.textContent = 'Paid ' + new Date(p.paidAt).toLocaleString() + ' · code email ' + (p.emailSent ? 'sent' : 'needs attention');
       const code = document.createElement('code'); code.textContent = p.key;
       row.append(who, details, state, code); list.append(row);

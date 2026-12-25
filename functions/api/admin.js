@@ -43,7 +43,7 @@ export async function onRequestPost({ request, env }) {
     await env.PLANS_KV.put('email:' + email, JSON.stringify({ key, plan: body.plan, expires: expiry }), { expirationTtl: ttl });
     saved = true;
   }
-  let emailSent = false;
+  let emailSent = false, emailError = '';
   if (email && env.GMAIL_SCRIPT_URL && env.GMAIL_SCRIPT_SECRET) {
     try {
       const orderId = 'manual-' + crypto.randomUUID();
@@ -63,7 +63,8 @@ export async function onRequestPost({ request, env }) {
       });
       const result = await response.json().catch(() => ({}));
       emailSent = !!(response.ok && result.ok);
-    } catch { emailSent = false; }
+      if (!emailSent) emailError = result.error || ('HTTP ' + response.status);
+    } catch (e) { emailSent = false; emailError = e?.message || 'fetch failed'; }
   }
-  return json({ key, expires: expiry, saved, emailSent });
+  return json({ key, expires: expiry, saved, emailSent, emailError: emailError || undefined });
 }
