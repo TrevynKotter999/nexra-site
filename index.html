@@ -120,7 +120,7 @@ header a{text-decoration:none;font-weight:500}
 #source{display:none}
 </style>
 <section id="studio" class="wrap">
-<h2>Create your clips</h2>
+<h2 id="studioTitle">Log in</h2>
 <div id="authGate" class="card" style="max-width:420px">
 <h3 id="authTitle">Log in to start clipping</h3>
 <p class="dim" id="authMsg" role="status"></p>
@@ -309,7 +309,11 @@ async function countSave() {
   showUsage();
 }
 const freeCaption = () => planId === 'free' && !store.get('nexra-freecap');
-function showStudio(show) { $('studioInner').hidden = !show; $('authGate').hidden = show || !$('resetGate').hidden; }
+function showStudio(show) {
+  $('studioInner').hidden = !show;
+  $('authGate').hidden = show || !$('resetGate').hidden;
+  $('studioTitle').textContent = show ? 'Create your clips' : 'Log in';
+}
 async function refreshAuth() {
   let d;
   try { d = await (await fetch('/api/auth', { cache: 'no-store' })).json(); } catch { d = { user: null }; }
