@@ -11,10 +11,12 @@ const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT || 2);
 const MAX_FILESIZE = process.env.MAX_FILESIZE || '1500M';
 const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';
+const JOB_TTL_MS = 10 * 60 * 1000;
 
 const YT_ID_RE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/;
 
 let activeDownloads = 0;
+const jobs = new Map();
 
 function corsHeaders(extra = {}) {
   return {
@@ -27,7 +29,7 @@ function corsHeaders(extra = {}) {
 }
 
 function sendJson(res, status, data) {
-  res.writeHead(status, corsHeaders({ 'Content-Type': 'application/json; charset=utf-8' }));
+  res.writeHead(status, corsHeaders({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }));
   res.end(JSON.stringify(data));
 }
 
@@ -47,13 +49,15 @@ function checkYtDlp() {
   });
 }
 
-function runYtDlp(videoUrl, outTemplate) {
+function runYtDlp(videoUrl, outTemplate, onProgress) {
   return new Promise((resolve, reject) => {
     const args = [
       '--no-playlist',
       '--no-warnings',
+      '--newline',
       '--max-filesize', MAX_FILESIZE,
-      '-f', 'bestvideo[ext=mp4][vcodec^=avc1][height<=1080]+bestaudio[ext=m4a]/best[ext=mp4][height<=1080]/best[ext=mp4]/best',
+      // Prefer fast pre-muxed 720p MP4 so downloads finish quickly without heavy ffmpeg merging
+      '-f', 'best[ext=mp4][height<=720]/bestvideo[ext=mp4][vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best',
       '--merge-output-format', 'mp4',
       '-o', outTemplate,
       videoUrl,
@@ -61,7 +65,15 @@ function runYtDlp(videoUrl, outTemplate) {
 
     const proc = spawn(YTDLP_BIN, args);
     let stderr = '';
+    const parseLine = (chunk) => {
+      const text = chunk.toString();
+      const pct = text.match(/\[download\]\s+(\d+(?:\.\d+)?)%/);
+      if (pct && onProgress) onProgress(Math.min(0.95, Number(pct[1]) / 100));
+      if (text.includes('[Merger]') && onProgress) onProgress(0.97, 'merging');
+    };
+    proc.stdout.on('data', parseLine);
     proc.stderr.on('data', (chunk) => {
+      parseLine(chunk);
       stderr += chunk.toString();
       if (stderr.length > 4000) stderr = stderr.slice(-4000);
     });
@@ -83,15 +95,67 @@ async function readJsonBody(req) {
   return body ? JSON.parse(body) : {};
 }
 
-async function handleDownload(req, res, rawUrl) {
-  const videoId = extractVideoId(rawUrl);
-  if (!videoId) {
-    return sendJson(res, 400, { error: 'Enter a valid YouTube video, Shorts, or Live link.' });
-  }
+async function cleanupJob(job) {
+  if (!job || job.cleaned) return;
+  job.cleaned = true;
+  clearTimeout(job.timer);
+  jobs.delete(job.id);
+  await fsp.rm(job.jobDir, { recursive: true, force: true }).catch(() => {});
+}
 
-  if (activeDownloads >= MAX_CONCURRENT) {
-    return sendJson(res, 429, { error: 'Server is busy with other downloads. Try again in a moment.' });
-  }
+async function startJob(videoId) {
+  const id = crypto.randomUUID();
+  const jobDir = path.join(os.tmpdir(), `nexra-yt-${id}`);
+  const job = {
+    id,
+    videoId,
+    jobDir,
+    status: 'downloading',
+    progress: 0,
+    filePath: null,
+    fileSize: 0,
+    error: null,
+    cleaned: false,
+    timer: null,
+  };
+  job.timer = setTimeout(() => cleanupJob(job), JOB_TTL_MS);
+  jobs.set(id, job);
+  activeDownloads++;
+
+  (async () => {
+    try {
+      await fsp.mkdir(jobDir, { recursive: true });
+      const canonicalUrl = `https://www.youtube.com/watch?v=${videoId}`;
+      const outTemplate = path.join(jobDir, `${videoId}.%(ext)s`);
+      await runYtDlp(canonicalUrl, outTemplate, (p, stage) => {
+        job.progress = p;
+        if (stage) job.status = stage;
+      });
+      const files = await fsp.readdir(jobDir);
+      const mp4File = files.find((f) => f.endsWith('.mp4')) || files[0];
+      if (!mp4File) throw new Error('Download finished but no video file was produced.');
+      const filePath = path.join(jobDir, mp4File);
+      const stat = await fsp.stat(filePath);
+      job.filePath = filePath;
+      job.fileSize = stat.size;
+      job.progress = 1;
+      job.status = 'ready';
+    } catch (err) {
+      job.status = 'error';
+      job.error = err.message || 'Could not download YouTube video.';
+      setTimeout(() => cleanupJob(job), 30000);
+    } finally {
+      activeDownloads = Math.max(0, activeDownloads - 1);
+    }
+  })();
+
+  return job;
+}
+
+async function handleLegacyDownload(req, res, rawUrl) {
+  const videoId = extractVideoId(rawUrl);
+  if (!videoId) return sendJson(res, 400, { error: 'Enter a valid YouTube video, Shorts, or Live link.' });
+  if (activeDownloads >= MAX_CONCURRENT) return sendJson(res, 429, { error: 'Server is busy with other downloads. Try again in a moment.' });
 
   activeDownloads++;
   const jobDir = path.join(os.tmpdir(), `nexra-yt-${crypto.randomUUID()}`);
@@ -105,20 +169,12 @@ async function handleDownload(req, res, rawUrl) {
 
   try {
     await fsp.mkdir(jobDir, { recursive: true });
-    const canonicalUrl = `https://www.youtube.com/watch?v=${videoId}`;
-    const outTemplate = path.join(jobDir, `${videoId}.%(ext)s`);
-
-    await runYtDlp(canonicalUrl, outTemplate);
-
+    await runYtDlp(`https://www.youtube.com/watch?v=${videoId}`, path.join(jobDir, `${videoId}.%(ext)s`));
     const files = await fsp.readdir(jobDir);
     const mp4File = files.find((f) => f.endsWith('.mp4')) || files[0];
-    if (!mp4File) {
-      throw new Error('Download finished but no video file was produced.');
-    }
-
+    if (!mp4File) throw new Error('Download finished but no video file was produced.');
     const filePath = path.join(jobDir, mp4File);
     const stat = await fsp.stat(filePath);
-
     res.writeHead(200, corsHeaders({
       'Content-Type': 'video/mp4',
       'Content-Length': String(stat.size),
@@ -126,20 +182,14 @@ async function handleDownload(req, res, rawUrl) {
       'X-Video-Id': videoId,
       'Cache-Control': 'no-store',
     }));
-
     const stream = fs.createReadStream(filePath);
     stream.on('error', () => cleanup());
-    res.on('close', () => {
-      stream.destroy();
-      cleanup();
-    });
+    res.on('close', () => { stream.destroy(); cleanup(); });
     stream.on('end', () => cleanup());
     stream.pipe(res);
   } catch (err) {
     await cleanup();
-    if (!res.headersSent) {
-      sendJson(res, 500, { error: err.message || 'Could not download YouTube video.' });
-    }
+    if (!res.headersSent) sendJson(res, 500, { error: err.message || 'Could not download YouTube video.' });
   }
 }
 
@@ -161,14 +211,59 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  if (reqUrl.pathname === '/api/yt-download') {
-    if (req.method === 'GET') {
-      return handleDownload(req, res, reqUrl.searchParams.get('url'));
+  if (req.method === 'POST' && reqUrl.pathname === '/api/yt-start') {
+    try {
+      const body = await readJsonBody(req);
+      const videoId = extractVideoId(body.url);
+      if (!videoId) return sendJson(res, 400, { error: 'Enter a valid YouTube video, Shorts, or Live link.' });
+      if (activeDownloads >= MAX_CONCURRENT) return sendJson(res, 429, { error: 'Server is busy with other downloads. Try again in a moment.' });
+      const job = await startJob(videoId);
+      return sendJson(res, 200, { jobId: job.id, videoId: job.videoId, status: job.status, progress: job.progress });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message || 'Invalid JSON body.' });
     }
+  }
+
+  if (req.method === 'GET' && reqUrl.pathname.startsWith('/api/yt-job/')) {
+    const id = reqUrl.pathname.slice('/api/yt-job/'.length);
+    const job = jobs.get(id);
+    if (!job) return sendJson(res, 404, { error: 'Download job expired or not found.' });
+    return sendJson(res, 200, {
+      jobId: job.id,
+      videoId: job.videoId,
+      status: job.status,
+      progress: job.progress,
+      fileSize: job.fileSize,
+      error: job.error,
+    });
+  }
+
+  if (req.method === 'GET' && reqUrl.pathname.startsWith('/api/yt-file/')) {
+    const id = reqUrl.pathname.slice('/api/yt-file/'.length);
+    const job = jobs.get(id);
+    if (!job || job.status !== 'ready' || !job.filePath) {
+      return sendJson(res, 404, { error: 'Video file not ready or expired.' });
+    }
+    res.writeHead(200, corsHeaders({
+      'Content-Type': 'video/mp4',
+      'Content-Length': String(job.fileSize),
+      'Content-Disposition': `attachment; filename="youtube-${job.videoId}.mp4"`,
+      'X-Video-Id': job.videoId,
+      'Cache-Control': 'no-store',
+    }));
+    const stream = fs.createReadStream(job.filePath);
+    stream.on('error', () => cleanupJob(job));
+    res.on('close', () => { stream.destroy(); cleanupJob(job); });
+    stream.on('end', () => cleanupJob(job));
+    return stream.pipe(res);
+  }
+
+  if (reqUrl.pathname === '/api/yt-download') {
+    if (req.method === 'GET') return handleLegacyDownload(req, res, reqUrl.searchParams.get('url'));
     if (req.method === 'POST') {
       try {
         const body = await readJsonBody(req);
-        return handleDownload(req, res, body.url);
+        return handleLegacyDownload(req, res, body.url);
       } catch (err) {
         return sendJson(res, 400, { error: err.message || 'Invalid JSON body.' });
       }

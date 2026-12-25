@@ -152,6 +152,7 @@ header a{text-decoration:none;font-weight:500}
 <div class="row"><button id="caption">Add captions</button><label>Style <select id="style"><option value="highlight">Word highlight</option><option value="clean">Clean</option><option value="pop" id="popOpt">Yellow pop (Pro)</option><option value="box" id="boxOpt">Black box (Pro)</option></select></label></div>
 <div id="words"></div>
 </div>
+<div id="edStatus" hidden style="margin-top:12px;padding:12px 14px;border:1px solid #e6e6e3;border-radius:12px;background:#fafaf8"><div class="row" style="justify-content:space-between;font-size:.86rem"><strong id="edMsg"></strong><span class="dim" id="edPct"></span></div><progress id="edBar" max="1" value="0" style="margin-top:6px;height:7px;border-radius:999px"></progress></div>
 <div class="row group"><button id="play">Play preview</button><button class="dark" id="export">Save clip</button><button id="all">Save all (Pro)</button></div>
 <p class="dim" id="planNote" style="margin-top:8px"></p>
 </div>
@@ -527,9 +528,16 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
 
 /* ---------- loading and finding ---------- */
 function status(text, p, upsell) {
-  $('status').hidden = false; $('msg').textContent = text;
+  const pct = p !== undefined ? Math.max(0, Math.min(100, Math.round(p * 100))) + '%' : '';
+  $('status').hidden = false; $('msg').textContent = pct ? text + ' (' + pct + ')' : text;
   $('bar').hidden = p === undefined; if (p !== undefined) $('bar').value = p;
   $('upsell').hidden = !upsell;
+  if ($('edStatus')) {
+    $('edStatus').hidden = $('work').hidden || p === undefined;
+    $('edMsg').textContent = text;
+    $('edPct').textContent = pct;
+    if (p !== undefined) $('edBar').value = p;
+  }
 }
 const need = (ok, what, tier) => { if (!ok) status('Upgrade to ' + tier + ' to use ' + what + '.', undefined, true); return ok; };
 function setFile(f) {
@@ -616,13 +624,29 @@ fetch('/api/yt-config').then(r => r.ok ? r.json() : null).then(cfg => {
 }).catch(() => {});
 
 async function downloadYouTubeVideo(rawUrl, id) {
-  const endpoint = `${ytServer}/api/yt-download?url=${encodeURIComponent(rawUrl)}`;
-  const res = await fetch(endpoint);
-  if (!res.ok) {
-    let errMsg = `Download failed (${res.status}).`;
-    try { const j = await res.json(); if (j?.error) errMsg = j.error; } catch {}
-    throw new Error(errMsg);
+  const startRes = await fetch(`${ytServer}/api/yt-start`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ url: rawUrl })
+  });
+  const started = await startRes.json().catch(() => null);
+  if (!startRes.ok || !started?.jobId) {
+    throw new Error(started?.error || `Could not start download (${startRes.status}).`);
   }
+
+  while (true) {
+    await new Promise(r => setTimeout(r, 1200));
+    const jobRes = await fetch(`${ytServer}/api/yt-job/${encodeURIComponent(started.jobId)}`, { cache: 'no-store' });
+    const job = await jobRes.json().catch(() => null);
+    if (!jobRes.ok || !job) throw new Error(job?.error || 'Lost connection to YouTube downloader.');
+    if (job.status === 'error') throw new Error(job.error || 'Could not download YouTube video.');
+    if (job.status === 'ready') break;
+    const label = job.status === 'merging' ? 'Preparing MP4...' : 'Downloading from YouTube...';
+    status(label, Math.min(0.7, (job.progress || 0) * 0.7));
+  }
+
+  const res = await fetch(`${ytServer}/api/yt-file/${encodeURIComponent(started.jobId)}`);
+  if (!res.ok) throw new Error(`Transfer failed (${res.status}).`);
   const totalBytes = Number(res.headers.get('content-length') || 0);
   if (!res.body) {
     const blob = await res.blob();
@@ -639,9 +663,9 @@ async function downloadYouTubeVideo(rawUrl, id) {
     const mb = (received / 1048576).toFixed(1);
     if (totalBytes > 0) {
       const totalMb = (totalBytes / 1048576).toFixed(1);
-      status(`Downloading YouTube video: ${mb} / ${totalMb} MB`, received / totalBytes);
+      status(`Loading into editor: ${mb} / ${totalMb} MB`, 0.7 + 0.3 * (received / totalBytes));
     } else {
-      status(`Downloading YouTube video: ${mb} MB...`, 0.25);
+      status(`Loading into editor: ${mb} MB...`, 0.85);
     }
   }
   const blob = new Blob(chunks, { type: 'video/mp4' });
