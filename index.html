@@ -345,7 +345,7 @@ function setPlan(id) {
   syncUsage();
 }
 const sideLinks = [...document.querySelectorAll('#side a')];
-let sideClickLockUntil = 0;
+let sideClickLockUntil = 0, studioPinnedLink = null;
 function getSideLabel(a) {
   const clone = a.cloneNode(true);
   clone.querySelectorAll('small').forEach(s => s.remove());
@@ -362,9 +362,12 @@ sideLinks.forEach(a => a.onclick = e => {
   sideClickLockUntil = Date.now() + 900;
   setActiveSide(a);
   const gate = a.dataset.gate;
-  if (gate) {
-    const unlocked = gate === 'captions' ? plan.captions : plan[gate];
+  const unlocked = gate ? (gate === 'captions' ? plan.captions : plan[gate]) : false;
+  if (unlocked || a.getAttribute('href') === '#ytForm') {
+    studioPinnedLink = a;
     if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
+  } else {
+    studioPinnedLink = null;
   }
 });
 if ('IntersectionObserver' in window) {
@@ -378,6 +381,11 @@ if ('IntersectionObserver' in window) {
   }
   const sideIo = new IntersectionObserver(entries => {
     if (Date.now() < sideClickLockUntil) return;
+    const sr = $('studio').getBoundingClientRect();
+    if (studioPinnedLink && sr.top < window.innerHeight * 0.65 && sr.bottom > 80) {
+      setActiveSide(studioPinnedLink);
+      return;
+    }
     const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
     if (visible.length) {
       const link = targetMap.get(visible[0].target);
