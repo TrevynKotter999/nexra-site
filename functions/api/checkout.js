@@ -1,3 +1,5 @@
+import { getSessionUser } from './_lib/auth.js';
+
 const PLANS = {
   base: { name: 'Base', month: '10.99', year: '121.88' },
   pro: { name: 'Pro', month: '20.99', year: '241.88' },
@@ -69,7 +71,24 @@ async function sendCode(env, record) {
   return true;
 }
 
-async function captureOrder(env, orderId) {
+// If the buyer is logged in, apply the plan to their account in D1 (source of truth for
+// server-enforced limits) in addition to the existing anonymous signed-key record below.
+async function applyToAccount(request, env, planInfo, orderId) {
+  if (!env.NEXRA_DB) return;
+  const user = await getSessionUser(request, env);
+  if (!user) return;
+  const already = await env.NEXRA_DB.prepare('SELECT id FROM purchases WHERE provider_order_id = ?').bind(orderId).first();
+  if (already) return;
+  const expires = Date.now() + (planInfo.days * 86400000);
+  await env.NEXRA_DB.batch([
+    env.NEXRA_DB.prepare('UPDATE users SET plan = ?, plan_expires = ? WHERE id = ?').bind(planInfo.plan, expires, user.id),
+    env.NEXRA_DB.prepare(
+      'INSERT INTO purchases (user_id, provider, provider_order_id, plan, period, amount, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)'
+    ).bind(user.id, 'paypal', orderId, planInfo.plan, planInfo.period, planInfo.amount, Date.now()),
+  ]);
+}
+
+async function captureOrder(request, env, orderId) {
   if (!/^[A-Za-z0-9-]{8,64}$/.test(orderId)) return json({ error: 'Invalid PayPal order.' }, 400);
   const accessToken = await token(env);
   let order = await paypal(env, accessToken, '/v2/checkout/orders/' + encodeURIComponent(orderId));
@@ -87,6 +106,7 @@ async function captureOrder(env, orderId) {
   if (order.status !== 'COMPLETED') return json({ error: 'PayPal has not completed this payment.' }, 409);
   const planInfo = getOrderPlan(order);
   if (!planInfo) return json({ error: 'The order details did not match a Nexra plan.' }, 400);
+  try { await applyToAccount(request, env, planInfo, orderId); } catch { /* anonymous key flow below still succeeds */ }
   const capture = order.purchase_units?.[0]?.payments?.captures?.find(item => item.status === 'COMPLETED');
   if (!capture || capture.amount?.currency_code !== 'USD' || capture.amount?.value !== planInfo.amount) {
     return json({ error: 'The captured payment could not be verified.' }, 400);
@@ -129,7 +149,7 @@ export async function onRequestPost({ request, env }) {
   let body;
   try { body = await request.json(); } catch { return json({ error: 'Invalid request.' }, 400); }
   if (body.action === 'capture') {
-    try { return await captureOrder(env, String(body.orderId || '')); }
+    try { return await captureOrder(request, env, String(body.orderId || '')); }
     catch { return json({ error: 'We could not confirm the payment yet. Check your PayPal activity and contact Nexra support if it shows as completed.' }, 502); }
   }
   if (body.action !== 'create') return json({ error: 'Invalid checkout action.' }, 400);
