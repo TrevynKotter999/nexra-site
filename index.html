@@ -278,6 +278,42 @@ const month = () => new Date().toISOString().slice(0, 7);
 const used = () => { const [m, n] = (store.get('nexra-used') || '').split(':'); return m === month() ? +n || 0 : 0; };
 const countSave = () => { store.set('nexra-used', month() + ':' + (used() + 1)); showUsage(); };
 const freeCaption = () => planId === 'free' && !store.get('nexra-freecap');
+async function syncUsage() {
+  try {
+    const key = store.get('nexra-key') || '';
+    const r = await fetch('/api/usage' + (key ? '?key=' + encodeURIComponent(key) : ''), { cache: 'no-store' });
+    if (!r.ok) return;
+    const d = await r.json();
+    if (!d?.ok) return;
+    const m = d.month || month();
+    const cur = used();
+    if (d.used > cur) store.set('nexra-used', m + ':' + d.used);
+    if (d.freeCap) store.set('nexra-freecap', '1');
+    showUsage();
+  } catch {}
+}
+async function recordServerUsage(action) {
+  try {
+    const key = store.get('nexra-key') || '';
+    const r = await fetch('/api/usage', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ key, action })
+    });
+    const d = await r.json().catch(() => null);
+    if (r.status === 429 && d?.error) {
+      if (typeof d.used === 'number') store.set('nexra-used', (d.month || month()) + ':' + d.used);
+      showUsage();
+      throw Object.assign(new Error(d.error), { upsell: true });
+    }
+    if (r.ok && d?.ok && typeof d.used === 'number') {
+      store.set('nexra-used', (d.month || month()) + ':' + d.used);
+      showUsage();
+    }
+  } catch (e) {
+    if (e?.upsell) throw e;
+  }
+}
 function showUsage() {
   $('caption').textContent = plan.captions ? 'Add captions' : freeCaption() ? 'Add captions (1 free)' : 'Add captions (Base)';
   $('usage').textContent = plan.saves === Infinity ? 'Max plan: unlimited clips.' : Math.max(0, plan.saves - used()) + ' of ' + plan.saves + ' clips left this month on the ' + plan.name + ' plan.';
@@ -299,6 +335,7 @@ function setPlan(id) {
   $('all').textContent = 'Save all' + (plan.batch ? '' : ' (Pro)');
   $('planNote').textContent = planId === 'free' ? 'Upload a video above, then these options turn on as you upgrade.' : 'You\'re on the ' + plan.name + ' plan \u2014 the options above with no "(Pro)"/"(Base)" tag are unlocked for you.';
   showUsage();
+  syncUsage();
 }
 document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
   const gate = a.dataset.gate, unlocked = gate === 'captions' ? (plan.captions || freeCaption()) : plan[gate];
@@ -622,6 +659,11 @@ $('ytForm').onsubmit = async e => {
     $('ytMsg').textContent = 'Auto-fetch server is not connected yet. Open YouTube Studio below to download, then drop the file in.';
     return;
   }
+  if (used() >= plan.saves) {
+    $('ytMsg').textContent = 'You have used all ' + plan.saves + ' clips for this month. Upgrade your plan to clip more.';
+    status('You have used all ' + plan.saves + ' clips for this month.', undefined, true);
+    return;
+  }
   if (busy) return;
   busy = true;
   $('ytBtn').disabled = true;
@@ -782,7 +824,7 @@ $('caption').onclick = async () => {
   const c = clips[sel];
   try {
     await captionClip(c);
-    if (planId === 'free' && c.words.length) { store.set('nexra-freecap', '1'); showUsage(); } // the one free use
+    if (planId === 'free' && c.words.length) { store.set('nexra-freecap', '1'); showUsage(); recordServerUsage('freecap'); } // the one free use
     status(c.words.length ? 'Captions added. Fix any words below.' : 'No speech found in this clip.');
   } catch (e) { console.error(e); status('Captions could not load here. Check your connection, or try Chrome or Edge.'); }
   busy = false; $('caption').disabled = false;
@@ -835,10 +877,13 @@ async function exportClips(list) {
       let blob = rendered.get(key);
       if (!blob) {
         if (used() >= plan.saves) throw Object.assign(new Error('You have used all ' + plan.saves + ' clips for this month.'), { upsell: true });
+        await syncUsage();
+        if (used() >= plan.saves) throw Object.assign(new Error('You have used all ' + plan.saves + ' clips for this month.'), { upsell: true });
         status('Making your clip...', 0);
         blob = await render(c, o, W);
         rendered.clear(); rendered.set(key, blob);
         countSave();
+        await recordServerUsage('save');
       }
       await save(blob, 'nexra-' + fmt(c.start).replace(/:/g, '-') + '.mp4');
       done++;
