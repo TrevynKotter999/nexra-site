@@ -3,4 +3,4 @@ Allow: /
 Disallow: /nexra-admin
 Disallow: /api/
 
-Sitemap: https://nexra-site-628.pages.dev/sitemap.xml
+Sitemap: https://nexraclips.pages.dev/sitemap.xml

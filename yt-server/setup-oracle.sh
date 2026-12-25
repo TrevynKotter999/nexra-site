@@ -37,7 +37,7 @@ Type=simple
 User=$USER
 WorkingDirectory=$APP_DIR
 Environment=PORT=8787
-Environment=ALLOWED_ORIGIN=https://nexra-site-628.pages.dev
+Environment=ALLOWED_ORIGIN=https://nexraclips.pages.dev
 ExecStart=/usr/bin/node $APP_DIR/server.js
 Restart=always
 RestartSec=5
