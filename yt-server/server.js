@@ -49,15 +49,19 @@ function checkYtDlp() {
   });
 }
 
-function runYtDlp(videoUrl, outTemplate, onProgress) {
+function runYtDlp(videoUrl, outTemplate, onProgress, maxRes = 720) {
   return new Promise((resolve, reject) => {
+    const cap = [720, 1080, 1440].includes(Number(maxRes)) ? Number(maxRes) : 720;
+    const fmt = cap <= 720
+      // Prefer fast pre-muxed 720p MP4 so downloads finish quickly without heavy ffmpeg merging
+      ? 'best[ext=mp4][height<=720]/bestvideo[ext=mp4][vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best'
+      : `bestvideo[ext=mp4][vcodec^=avc1][height<=${cap}]+bestaudio[ext=m4a]/bestvideo[height<=${cap}]+bestaudio/best[ext=mp4][height<=${cap}]/best[ext=mp4]/best`;
     const args = [
       '--no-playlist',
       '--no-warnings',
       '--newline',
       '--max-filesize', MAX_FILESIZE,
-      // Prefer fast pre-muxed 720p MP4 so downloads finish quickly without heavy ffmpeg merging
-      '-f', 'best[ext=mp4][height<=720]/bestvideo[ext=mp4][vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best',
+      '-f', fmt,
       '--merge-output-format', 'mp4',
       '-o', outTemplate,
       videoUrl,
@@ -103,7 +107,7 @@ async function cleanupJob(job) {
   await fsp.rm(job.jobDir, { recursive: true, force: true }).catch(() => {});
 }
 
-async function startJob(videoId) {
+async function startJob(videoId, maxRes = 720) {
   const id = crypto.randomUUID();
   const jobDir = path.join(os.tmpdir(), `nexra-yt-${id}`);
   const job = {
@@ -130,7 +134,7 @@ async function startJob(videoId) {
       await runYtDlp(canonicalUrl, outTemplate, (p, stage) => {
         job.progress = p;
         if (stage) job.status = stage;
-      });
+      }, maxRes);
       const files = await fsp.readdir(jobDir);
       const mp4File = files.find((f) => f.endsWith('.mp4')) || files[0];
       if (!mp4File) throw new Error('Download finished but no video file was produced.');
@@ -217,7 +221,7 @@ const server = http.createServer(async (req, res) => {
       const videoId = extractVideoId(body.url);
       if (!videoId) return sendJson(res, 400, { error: 'Enter a valid YouTube video, Shorts, or Live link.' });
       if (activeDownloads >= MAX_CONCURRENT) return sendJson(res, 429, { error: 'Server is busy with other downloads. Try again in a moment.' });
-      const job = await startJob(videoId);
+      const job = await startJob(videoId, body.maxRes);
       return sendJson(res, 200, { jobId: job.id, videoId: job.videoId, status: job.status, progress: job.progress });
     } catch (err) {
       return sendJson(res, 400, { error: err.message || 'Invalid JSON body.' });

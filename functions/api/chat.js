@@ -8,10 +8,10 @@ FILES: MP4, MOV, MKV, WebM, TS. Works best on a computer with Chrome or Edge. Lo
 CAPTIONS: Made in the browser after a one-time download. You can edit every line. They can contain mistakes.
 FACECAM: Choose the facecam layout, then click your facecam in the small picture.
 PLANS (monthly):
-Free $0: 3 saved clips a month, recordings up to 1 hour, 3 clips found per scan, clips up to 30 sec, 720p with watermark, auto captions on 1 clip one time only.
+Free $0: 3 saved clips a month, recordings up to 1 hour, 3 clips found per scan, clips up to 30 sec, enhanced 720p with watermark, auto captions on 1 clip one time only.
 Base $10.99 a month, or $121.88 a year (saves $10): 10 clips a month, up to 3 hours, 6 found, up to 60 sec, 1080p, no watermark, auto captions.
 Pro $20.99 a month, or $241.88 a year (saves $10): 30 clips, up to 8 hours, 20 found, up to 3 min, all caption styles, facecam layout, hook titles, save all.
-Max $29.99 a month, or $349.88 a year (saves $10): unlimited clips, no recording or clip length limit (your computer's power still applies), every moment found, everything in Pro.
+Max $29.99 a month, or $349.88 a year (saves $10): unlimited clips, no recording or clip length limit (your computer's power still applies), every moment found, up to 1440p export quality, everything in Pro.
 AFTER PAYING: Payments are checked by hand, not automatic. Pay through PayPal, then email nexraclipping.ai@gmail.com with the email you paid with. They send back a code; enter it under Pricing to unlock the plan, or use "Find my plan" with that same email once it's set up. The code turns off automatically after the period paid for (one month or one year), and the plan must be paid for again to continue.`;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

@@ -51,10 +51,11 @@ header .wrap{display:flex;gap:20px;align-items:center;min-height:64px}
 .logo{display:flex;align-items:center;margin-right:auto}
 .logo img{display:block;width:118px;height:36px;object-fit:contain}
 header a{text-decoration:none;font-weight:500}
-#planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600}
-@media(max-width:620px){header nav.row{display:none}}
+#activeSection{padding:5px 12px;border-radius:999px;background:#f2f2ef;border:1px solid #e1e1dc;color:#111;font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+#planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
+@media(max-width:620px){header nav.row{display:none}#activeSection{max-width:130px;font-size:.72rem;padding:4px 9px}}
 </style>
-<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><span id="planTag">Free plan</span></div></header>
 <style>
 #side{position:fixed;left:14px;top:84px;width:190px;max-height:calc(100vh - 110px);overflow:auto;z-index:4;border:1px solid #e6e6e6;border-radius:16px;padding:10px;background:#fff}
 #side strong{display:block;padding:4px 10px 8px}
@@ -143,7 +144,7 @@ header a{text-decoration:none;font-weight:500}
 <div class="clips" id="list"></div>
 <div class="row group"><span>Start</span><button data-nudge="start" data-by="-5">-5s</button><button data-nudge="start" data-by="5">+5s</button><span>End</span><button data-nudge="end" data-by="-5">-5s</button><button data-nudge="end" data-by="5">+5s</button><button id="add">Add clip from here</button></div>
 <div class="group">
-<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">720p</option><option value="1080" id="qOpt">1080p (Base)</option></select></label></div>
+<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">Enhanced 720p</option><option value="1080" id="qOpt">1080p (Base)</option><option value="1440" id="q1440Opt">1440p (Max)</option></select></label></div>
 <label id="posWrap">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
 <div id="camWrap" hidden><p class="dim">Click your facecam in the picture below.</p><canvas id="cam" width="480" height="270"></canvas><label>Facecam box size<input type="range" id="camSize" min="10" max="60" value="28"></label></div>
 </div>
@@ -244,10 +245,10 @@ header a{text-decoration:none;font-weight:500}
 <h2>Make every stream go further.</h2>
 <p class="dim">Start free, then choose the clip limits and tools that fit how you post.</p>
 <div class="grid">
-<div class="card plan"><p class="plan-kicker">EXPLORE THE EDITOR</p><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 30 sec</li><li>720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
+<div class="card plan"><p class="plan-kicker">EXPLORE THE EDITOR</p><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 30 sec</li><li>Enhanced 720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
 <div class="card plan"><p class="plan-kicker">FOR REGULAR UPLOADS</p><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark manual-pay" data-pay="base" data-period="month" data-amt="10.99">Pay $10.99 with PayPal</button><div class="pp-slot" data-plan="base" data-period="month" hidden></div><button class="manual-pay" data-pay="base" data-period="year" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="base" data-period="year" style="margin-top:8px" hidden></div></div>
 <div class="card plan best"><p class="plan-kicker">FOR YOUR NEXT GROWTH STAGE</p><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark manual-pay" data-pay="pro" data-period="month" data-amt="20.99">Pay $20.99 with PayPal</button><div class="pp-slot" data-plan="pro" data-period="month" hidden></div><button class="manual-pay" data-pay="pro" data-period="year" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="pro" data-period="year" style="margin-top:8px" hidden></div></div>
-<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button class="dark manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Up to 1440p export quality</li><li>Everything in Pro</li></ul><button class="dark manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you (be sure to check your spam or junk folder &mdash; it will most likely end up there).</p></div>
@@ -269,7 +270,7 @@ const PLANS = {
   free: { name: 'Free', saves: 3, hours: 1, found: 3, len: 30, res: 720, mark: true },
   base: { name: 'Base', saves: 10, hours: 3, found: 6, len: 60, res: 1080, captions: true },
   pro: { name: 'Pro', saves: 30, hours: 8, found: 20, len: 180, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true },
-  max: { name: 'Max', saves: Infinity, hours: Infinity, found: Infinity, len: Infinity, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true }
+  max: { name: 'Max', saves: Infinity, hours: Infinity, found: Infinity, len: Infinity, res: 1440, captions: true, styles: true, cam: true, hook: true, batch: true }
 };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let planId = 'free', plan = PLANS.free;
@@ -334,6 +335,7 @@ function setPlan(id) {
   $('copyKey').hidden = planId === 'free';
   $('camOpt').textContent = 'Facecam on top' + (plan.cam ? '' : ' (Pro)');
   $('qOpt').textContent = '1080p' + (plan.res >= 1080 ? '' : ' (Base)');
+  $('q1440Opt').textContent = '1440p' + (plan.res >= 1440 ? '' : ' (Max)');
   $('popOpt').textContent = 'Yellow pop' + (plan.styles ? '' : ' (Pro)');
   $('boxOpt').textContent = 'Black box' + (plan.styles ? '' : ' (Pro)');
   $('hookLbl').textContent = 'Hook title' + (plan.hook ? '' : ' (Pro)');
@@ -342,10 +344,48 @@ function setPlan(id) {
   showUsage();
   syncUsage();
 }
-document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
-  const gate = a.dataset.gate, unlocked = gate === 'captions' ? plan.captions : plan[gate];
-  if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
+const sideLinks = [...document.querySelectorAll('#side a')];
+let sideClickLockUntil = 0;
+function getSideLabel(a) {
+  const clone = a.cloneNode(true);
+  clone.querySelectorAll('small').forEach(s => s.remove());
+  return clone.textContent.trim();
+}
+function setActiveSide(link) {
+  sideLinks.forEach(x => x.classList.toggle('active', x === link));
+  if (link) {
+    $('activeSection').textContent = getSideLabel(link);
+    $('activeSection').hidden = false;
+  }
+}
+sideLinks.forEach(a => a.onclick = e => {
+  sideClickLockUntil = Date.now() + 900;
+  setActiveSide(a);
+  const gate = a.dataset.gate;
+  if (gate) {
+    const unlocked = gate === 'captions' ? plan.captions : plan[gate];
+    if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
+  }
 });
+if ('IntersectionObserver' in window) {
+  const targetMap = new Map();
+  for (const a of sideLinks) {
+    const href = a.getAttribute('href') || '';
+    if (href.startsWith('#') && href !== '#chat') {
+      const el = document.querySelector(href);
+      if (el) targetMap.set(el, a);
+    }
+  }
+  const sideIo = new IntersectionObserver(entries => {
+    if (Date.now() < sideClickLockUntil) return;
+    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (visible.length) {
+      const link = targetMap.get(visible[0].target);
+      if (link) setActiveSide(link);
+    }
+  }, { rootMargin: '-18% 0px -65% 0px', threshold: 0 });
+  targetMap.forEach((_, el) => sideIo.observe(el));
+}
 function loadScript(src) {
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
@@ -439,7 +479,8 @@ $('findPlan').onclick = async () => {
 
 /* ---------- drawing: preview and export share this ---------- */
 function options() {
-  return { mode: $('mode').value, pos: $('pos').value / 100, cam: { ...cam, size: $('camSize').value / 100 }, hook: $('hook').value.trim(), style: $('style').value, mark: !!plan.mark };
+  const targetRes = Math.min(+$('quality').value, plan.res);
+  return { mode: $('mode').value, pos: $('pos').value / 100, cam: { ...cam, size: $('camSize').value / 100 }, hook: $('hook').value.trim(), style: $('style').value, mark: !!plan.mark, enhance: targetRes <= 720 };
 }
 function region(ctx, draw, sw, sh, dx, dy, dw, dh, rx, ry, rw, rh) {
   // Show the part of the source (rx, ry, rw, rh) inside the box (dx, dy, dw, dh), covering it.
@@ -506,8 +547,11 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const index = words ? words.findIndex(w => t >= w.start && t < w.end) : -1, word = words?.[index];
   const punch = o.style === 'highlight' && index % 2 === 1 ? 1.08 : 1; // small zoom cuts
+  const enhanceFilter = o.enhance ? 'contrast(1.06) saturate(1.08) brightness(1.02)' : 'none';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const cover = Math.max(W / sw, H / sh), cw = sw * cover, ch = sh * cover;
+  ctx.filter = enhanceFilter;
   if (o.mode === 'fill') draw((W - cw * punch) * o.pos, (H - ch * punch) / 2, cw * punch, ch * punch);
   else if (o.mode === 'cam') {
     const top = H * .36;
@@ -516,10 +560,11 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
   } else {
     ctx.filter = 'blur(' + W / 40 + 'px) brightness(0.6)';
     draw((W - cw) / 2, (H - ch) / 2, cw, ch);
-    ctx.filter = 'none';
+    ctx.filter = enhanceFilter;
     const fit = Math.min(W / sw, H / sh);
     draw((W - sw * fit) / 2, (H - sh * fit) / 2, sw * fit, sh * fit);
   }
+  ctx.filter = 'none';
   if (o.hook) label(ctx, o.hook, H * .1, W * .062, 'hook');
   if (word?.text && o.style === 'highlight') highlight(ctx, word, t);
   else if (word?.text) label(ctx, word.text.toUpperCase(), H * .72, W * .075, o.style);
@@ -627,7 +672,7 @@ async function downloadYouTubeVideo(rawUrl, id) {
   const startRes = await fetch(`${ytServer}/api/yt-start`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ url: rawUrl })
+    body: JSON.stringify({ url: rawUrl, maxRes: Math.min(+$('quality').value || plan.res, plan.res) })
   });
   const started = await startRes.json().catch(() => null);
   if (!startRes.ok || !started?.jobId) {
@@ -770,7 +815,13 @@ document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {
 });
 function showMode() { $('posWrap').hidden = $('mode').value !== 'fill'; $('camWrap').hidden = $('mode').value !== 'cam'; }
 $('mode').onchange = () => { if ($('mode').value === 'cam' && !need(plan.cam, 'the facecam layout', 'Pro')) $('mode').value = 'fill'; showMode(); };
-$('quality').onchange = () => { if (+$('quality').value > plan.res && !need(false, '1080p', 'Base')) $('quality').value = plan.res; };
+$('quality').onchange = () => {
+  const q = +$('quality').value;
+  if (q > plan.res) {
+    need(false, q + 'p', q >= 1440 ? 'Max' : 'Base');
+    $('quality').value = plan.res;
+  }
+};
 $('style').onchange = () => { if (!['highlight', 'clean'].includes($('style').value) && !need(plan.styles, 'that caption style', 'Pro')) $('style').value = 'highlight'; };
 $('hook').oninput = () => { if (!plan.hook) { $('hook').value = ''; need(false, 'hook titles', 'Pro'); } };
 $('cam').onclick = e => { const r = e.target.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
@@ -875,7 +926,7 @@ async function save(blob, filename) {
 async function render(c, o, W) {
   const H = W * 16 / 9, words = c.words;
   const codec = await MB.getFirstEncodableVideoCodec(['avc', 'vp9', 'vp8'], { width: W, height: H });
-  if (!codec) throw new Error('Your browser cannot encode at this size. Try 720p.');
+  if (!codec) throw new Error('Your browser cannot encode at this size. Try 1080p or 720p.');
   const sound = await MB.getFirstEncodableAudioCodec(['aac', 'opus']);
   const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new MB.BufferTarget() });
   const canvas = new OffscreenCanvas(W, H), ctx = canvas.getContext('2d');
@@ -1222,9 +1273,10 @@ header .logo img{width:128px;height:40px;object-fit:contain}
 #side a{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 8px;align-items:start;padding:8px 9px;border:1px solid transparent;border-radius:10px;color:#eee;font-size:.84rem;font-weight:600;line-height:1.35;transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease}
 #side a:before{counter-increment:side-link;content:counter(side-link,decimal-leading-zero);grid-row:1/3;padding-top:2px;color:#777;font-size:.63rem;font-weight:750;letter-spacing:.04em}
 #side a small{grid-column:2;margin-top:-1px;color:#888;font-size:.67rem;font-weight:500}
-#side a:hover,#side a:focus-visible{background:#fff;border-color:#fff;color:#111}
-#side a:hover:before,#side a:focus-visible:before{color:#777}
-#side a:hover small,#side a:focus-visible small{color:#666}
+#side a:hover,#side a:focus-visible,#side a.active{background:#fff;border-color:#fff;color:#111}
+#side a:hover:before,#side a:focus-visible:before,#side a.active:before{color:#777}
+#side a:hover small,#side a:focus-visible small,#side a.active small{color:#666}
+#side a.active{box-shadow:0 4px 14px rgba(255,255,255,.16)}
 #side #sideAsk{margin-top:8px;padding-top:10px;border-top:1px solid #292929;border-radius:0 0 9px 9px}
 @media(max-width:1100px){
  #side{padding:8px;background:linear-gradient(110deg,#111,#080808);border-radius:15px}
