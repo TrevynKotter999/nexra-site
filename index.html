@@ -123,8 +123,8 @@ header a{text-decoration:none;font-weight:500}
 <h2>Create your clips</h2>
 <p class="dim" id="usage"></p>
 <div class="card" style="margin-bottom:14px"><strong>Is your video on YouTube?</strong>
-<form id="ytForm" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button>Show</button></form>
-<p class="dim" id="ytMsg" style="margin:8px 0 0">Paste the link to your own video to open its download page. Download the file, then add it below.</p>
+<form id="ytForm" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button class="dark" id="ytBtn">Clip video</button></form>
+<p class="dim" id="ytMsg" style="margin:8px 0 0">Paste a YouTube link to load it into the clipper.</p>
 <div id="ytBox" hidden><iframe id="ytFrame" title="Your YouTube video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:10px 0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn dark" id="ytStudio" target="_blank" rel="noopener">Open in YouTube Studio to download</a></div></div>
 <label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Download your stream from YouTube, Twitch or Kick first. Most video files work, including MP4 and MOV.</span></label>
 <div class="row" style="margin-top:14px">
@@ -562,14 +562,87 @@ $('find').onclick = async () => {
 };
 
 /* ---------- YouTube link ---------- */
-$('ytForm').onsubmit = e => {
+let ytServer = new URLSearchParams(location.search).get('ytServer') || localStorage.getItem('nexra_yt_server') || '';
+ytServer = ytServer.trim().replace(/\/+$/, '');
+if (new URLSearchParams(location.search).has('ytServer')) {
+  if (ytServer) localStorage.setItem('nexra_yt_server', ytServer);
+  else localStorage.removeItem('nexra_yt_server');
+}
+fetch('/api/yt-config').then(r => r.ok ? r.json() : null).then(cfg => {
+  if (cfg?.ready && cfg.endpoint && !ytServer) ytServer = cfg.endpoint;
+  if (ytServer) $('ytMsg').textContent = 'Paste any YouTube link and press "Clip video" to fetch it and find highlights automatically.';
+}).catch(() => {});
+
+async function downloadYouTubeVideo(rawUrl, id) {
+  const endpoint = `${ytServer}/api/yt-download?url=${encodeURIComponent(rawUrl)}`;
+  const res = await fetch(endpoint);
+  if (!res.ok) {
+    let errMsg = `Download failed (${res.status}).`;
+    try { const j = await res.json(); if (j?.error) errMsg = j.error; } catch {}
+    throw new Error(errMsg);
+  }
+  const totalBytes = Number(res.headers.get('content-length') || 0);
+  if (!res.body) {
+    const blob = await res.blob();
+    return new File([blob], `youtube-${id}.mp4`, { type: 'video/mp4' });
+  }
+  const reader = res.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    const mb = (received / 1048576).toFixed(1);
+    if (totalBytes > 0) {
+      const totalMb = (totalBytes / 1048576).toFixed(1);
+      status(`Downloading YouTube video: ${mb} / ${totalMb} MB`, received / totalBytes);
+    } else {
+      status(`Downloading YouTube video: ${mb} MB...`, 0.25);
+    }
+  }
+  const blob = new Blob(chunks, { type: 'video/mp4' });
+  return new File([blob], `youtube-${id}.mp4`, { type: 'video/mp4' });
+}
+
+$('ytForm').onsubmit = async e => {
   e.preventDefault();
-  const id = $('yt').value.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
+  const rawUrl = $('yt').value.trim();
+  const id = rawUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
   $('ytBox').hidden = !id;
-  $('ytMsg').textContent = id ? 'Open YouTube Studio, choose Download from the three-dot menu, then drop the file below.' : 'That does not look like a YouTube video link.';
-  if (!id) return;
+  if (!id) {
+    $('ytMsg').textContent = 'That does not look like a YouTube video link.';
+    return;
+  }
   $('ytFrame').src = 'https://www.youtube-nocookie.com/embed/' + id;
   $('ytStudio').href = 'https://studio.youtube.com/video/' + id + '/edit';
+
+  if (!ytServer) {
+    $('ytMsg').textContent = 'Auto-fetch server is not connected yet. Open YouTube Studio below to download, then drop the file in.';
+    return;
+  }
+  if (busy) return;
+  busy = true;
+  $('ytBtn').disabled = true;
+  $('find').disabled = true;
+  $('work').hidden = true;
+  $('ytMsg').textContent = 'Fetching video from YouTube...';
+  status('Connecting to YouTube downloader...', 0);
+  try {
+    const ytFile = await downloadYouTubeVideo(rawUrl, id);
+    busy = false;
+    setFile(ytFile);
+    $('ytMsg').textContent = 'Video loaded! Finding highlights...';
+    $('ytBtn').disabled = false;
+    $('find').click();
+  } catch (err) {
+    busy = false;
+    $('ytBtn').disabled = false;
+    $('find').disabled = !file;
+    $('ytMsg').textContent = (err.message || 'Could not fetch video.') + ' You can still download it from YouTube Studio below.';
+    status(err.message || 'Could not fetch YouTube video.');
+  }
 };
 
 /* ---------- editor ---------- */
