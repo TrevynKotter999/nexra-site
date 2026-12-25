@@ -28,11 +28,13 @@ a{color:inherit}
 h1,h2,h3{letter-spacing:-.03em;line-height:1.1;margin:0}
 h2{font-size:2rem;margin-bottom:8px}
 .dim{color:#666}
-section{scroll-margin-top:70px}
+section,.tourItem{scroll-margin-top:88px}
 #ytForm{scroll-margin-top:130px}
 section.wrap,#features{padding-top:56px;padding-bottom:56px}
-button,select,input[type=text],.btn{font:inherit;color:#0a0a0a;background:#fff;border:1px solid #d9d9d9;border-radius:10px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
-input[type=text]{cursor:text;width:100%}
+button,select,input[type=text],input[type=email],.btn{font:inherit;color:#0a0a0a;background:#fff;border:1px solid #d9d9d9;border-radius:10px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+input[type=text],input[type=email]{cursor:text;width:100%}
+#ytBtn,#len,#find{white-space:nowrap;flex-shrink:0}
+#len{width:auto}
 button:hover:not(:disabled),.btn:hover{border-color:#0a0a0a}
 .dark{background:#0a0a0a;border-color:#0a0a0a;color:#fff;font-weight:600}
 button:disabled{opacity:.4;cursor:default}
@@ -213,15 +215,15 @@ header a{text-decoration:none;font-weight:500}
 </div>
 <div class="tourItem rev" id="feat-facecam">
 <div class="tourViz vizCam"><div class="game"></div><div class="cam"></div></div>
-<div><h3>Facecam over gameplay <small class="dim">Pro and Max</small></h3><p class="dim">If your recording has a facecam, Nexra.Ai can box it up on top of your gameplay, sized and placed wherever you click.</p></div>
+<div><h3>Facecam over gameplay</h3><small class="dim" style="display:block;margin-top:4px;font-weight:600">Pro and Max</small><p class="dim">If your recording has a facecam, Nexra.Ai can box it up on top of your gameplay, sized and placed wherever you click.</p></div>
 </div>
 <div class="tourItem" id="feat-hook">
-<div><h3>Hook titles that stop the scroll <small class="dim">Pro and Max</small></h3><p class="dim">Add a short line across the top of your clip, like &ldquo;wait for the ending...&rdquo;, to give viewers a reason to keep watching.</p></div>
+<div><h3>Hook titles that stop the scroll</h3><small class="dim" style="display:block;margin-top:4px;font-weight:600">Pro and Max</small><p class="dim">Add a short line across the top of your clip, like &ldquo;wait for the ending...&rdquo;, to give viewers a reason to keep watching.</p></div>
 <div class="tourViz vizHook"><div class="phone"><div class="banner">wait for the ending...</div></div></div>
 </div>
 <div class="tourItem rev" id="feat-saveall">
 <div class="tourViz vizGrid"><div class="g"><div>&#10003;</div><div>&#10003;</div><div>&#10003;</div><div>&#10003;</div></div></div>
-<div><h3>Save every clip in one click <small class="dim">Pro and Max</small></h3><p class="dim">Once Nexra.Ai finds your highlights, export all of them at once instead of saving them one at a time.</p></div>
+<div><h3>Save every clip in one click</h3><small class="dim" style="display:block;margin-top:4px;font-weight:600">Pro and Max</small><p class="dim">Once Nexra.Ai finds your highlights, export all of them at once instead of saving them one at a time.</p></div>
 </div>
 </section>
 
@@ -242,11 +244,11 @@ header a{text-decoration:none;font-weight:500}
 <div class="card plan"><p class="plan-kicker">EXPLORE THE EDITOR</p><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 30 sec</li><li>720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
 <div class="card plan"><p class="plan-kicker">FOR REGULAR UPLOADS</p><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark manual-pay" data-pay="base" data-period="month" data-amt="10.99">Pay $10.99 with PayPal</button><div class="pp-slot" data-plan="base" data-period="month" hidden></div><button class="manual-pay" data-pay="base" data-period="year" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="base" data-period="year" style="margin-top:8px" hidden></div></div>
 <div class="card plan best"><p class="plan-kicker">FOR YOUR NEXT GROWTH STAGE</p><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark manual-pay" data-pay="pro" data-period="month" data-amt="20.99">Pay $20.99 with PayPal</button><div class="pp-slot" data-plan="pro" data-period="month" hidden></div><button class="manual-pay" data-pay="pro" data-period="year" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="pro" data-period="year" style="margin-top:8px" hidden></div></div>
-<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button class="manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Everything in Pro</li></ul><button class="dark manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you.</p></div>
-<div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Have a license key or code? Enter it here" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
+<div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Enter your license key or code" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
 <p class="dim" id="keyMsg" role="status"></p>
 <div class="row" style="margin-top:10px"><input type="email" id="findEmail" placeholder="Or find your plan by the email you paid with" style="max-width:420px"><button id="findPlan">Find my plan</button></div>
 <p class="dim" id="findMsg" role="status"></p>
@@ -338,7 +340,7 @@ function setPlan(id) {
   syncUsage();
 }
 document.querySelectorAll('#side [data-gate]').forEach(a => a.onclick = e => {
-  const gate = a.dataset.gate, unlocked = gate === 'captions' ? (plan.captions || freeCaption()) : plan[gate];
+  const gate = a.dataset.gate, unlocked = gate === 'captions' ? plan.captions : plan[gate];
   if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
 });
 function loadScript(src) {
@@ -929,7 +931,7 @@ const $ = id => document.getElementById(id);
 const history = [];
 // Ready-made answers, used when the AI cannot be reached.
 const BACKUP = [
-  [/link|url|youtube|twitch|kick/i, 'Links cannot be clipped directly. Download your recording from YouTube, Twitch or Kick, then drop the file into the Studio.'],
+  [/link|url|youtube|twitch|kick/i, 'Paste a YouTube link in the Studio to automatically load it and find highlights, or drop in a recording file from Twitch or Kick.'],
   [/plan|price|cost|pay|free|base|pro\b|max/i, 'Free: 3 clips a month, 720p with watermark, captions on 1 clip. Base $10.99 a month or $121.88 a year: 10 clips, 1080p, captions. Pro $20.99 a month or $241.88 a year: 30 clips, facecam layout, hook titles. Max $29.99 a month or $349.88 a year: unlimited. All paid plans are confirmed by hand through PayPal.'],
   [/caption|subtitle/i, 'Captions come with Base and up. Press "Add captions", then fix any line before saving.'],
   [/face ?cam|layout/i, 'The facecam layout is in Pro and Max. Choose it, then click your facecam in the small picture.'],
@@ -1046,7 +1048,7 @@ button.dark,.btn.dark{box-shadow:0 5px 14px rgba(0,0,0,.12)}
 #pricing>h2{max-width:720px;font-size:clamp(2.15rem,5vw,3.65rem);line-height:1;letter-spacing:-.07em}
 #pricing>p.dim{max-width:560px;margin-top:15px;font-size:1.03rem;line-height:1.7}
 #pricing .grid{gap:17px;margin-top:34px;align-items:stretch}
-#pricing .plan{padding:25px 21px 21px;border-radius:22px;border-color:#e4e4e0;box-shadow:0 12px 34px rgba(0,0,0,.055);transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease)}
+#pricing .plan{padding:44px 21px 21px;border-radius:22px;border-color:#e4e4e0;box-shadow:0 12px 34px rgba(0,0,0,.055);transition:transform .28s var(--ease),box-shadow .28s var(--ease),border-color .28s var(--ease)}
 #pricing .plan:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgba(0,0,0,.11);border-color:#bdbdb8}
 #pricing .plan-kicker{margin:0 0 8px;color:#777;font-size:.62rem;font-weight:750;letter-spacing:.12em}
 #pricing .plan h3{font-size:1.28rem;letter-spacing:-.045em}
@@ -1057,7 +1059,7 @@ button.dark,.btn.dark{box-shadow:0 5px 14px rgba(0,0,0,.12)}
 #pricing .plan ul li{position:relative;padding:7px 0 7px 24px;border-bottom:1px solid #f0f0ed;font-size:.82rem;line-height:1.4}
 #pricing .plan ul li:last-child{border-bottom:0}
 #pricing .plan ul li:before{content:"✓";position:absolute;left:0;top:7px;color:#111;font-size:.78rem;font-weight:800}
-#pricing .plan>button,#pricing .plan>.btn{width:100%;min-height:43px;border-radius:12px;text-align:center;font-size:.77rem;font-weight:700}
+#pricing .plan>button,#pricing .plan>.btn{width:100%;min-height:43px;border-radius:12px;text-align:center;font-size:.73rem;font-weight:700;white-space:nowrap;padding:9px 10px}
 #pricing .plan>button+button{margin-top:9px!important;background:#fff;color:#111;border-color:#dededb}
 #pricing .plan.best{z-index:1;transform:translateY(-9px);background:linear-gradient(155deg,#1c1c1c,#080808 78%);color:#fff;border:1px solid #111;box-shadow:0 28px 58px rgba(0,0,0,.2)}
 #pricing .plan.best:hover{transform:translateY(-13px);box-shadow:0 34px 66px rgba(0,0,0,.24)}
@@ -1125,7 +1127,7 @@ header .logo img{width:128px;height:40px;object-fit:contain}
 
 
 <style id="pro-kicker-clearance">
-#pricing .plan.best .plan-kicker{max-width:calc(100% - 108px);line-height:1.4;overflow-wrap:anywhere}
+#pricing .plan.best .plan-kicker{line-height:1.4}
 </style>
 
 
@@ -1169,7 +1171,9 @@ header .logo img{width:128px;height:40px;object-fit:contain}
  .demo-preview-wrap{padding-left:11px}
  .demo-phone{min-height:174px}
  .demo-video-title{font-size:.95rem}
- .demo-private{font-size:0;gap:0}.demo-private i{width:7px;height:7px}
+ .demo-private{font-size:.48rem;gap:5px}.demo-private i{width:6px;height:6px}
+ #ytForm{flex-wrap:wrap!important}#ytForm #ytBtn{width:100%}
+ footer{padding-bottom:84px!important}
  .demo-clip{gap:6px;padding:8px}.demo-clip small{font-size:.52rem}.demo-duration{font-size:.52rem}
 }
 @media(max-width:390px){.demo-content{grid-template-columns:minmax(0,1fr) 98px;gap:9px;padding:11px}.demo-preview-wrap{padding-left:8px}.demo-phone{min-height:160px}.demo-clip small{max-width:108px}}
