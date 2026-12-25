@@ -52,7 +52,7 @@ header a{text-decoration:none;font-weight:500}
 #planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600}
 @media(max-width:620px){header nav.row{display:none}}
 </style>
-<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=2" alt="Nexra logo"></a><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=2" alt="Nexra logo"></a><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><span id="planTag">Free plan</span><button id="logoutBtn" type="button" hidden style="margin-left:8px">Log out</button></div></header>
 <style>
 #side{position:fixed;left:14px;top:84px;width:190px;max-height:calc(100vh - 110px);overflow:auto;z-index:4;border:1px solid #e6e6e6;border-radius:16px;padding:10px;background:#fff}
 #side strong{display:block;padding:4px 10px 8px}
@@ -121,6 +121,30 @@ header a{text-decoration:none;font-weight:500}
 </style>
 <section id="studio" class="wrap">
 <h2>Create your clips</h2>
+<div id="authGate" class="card" style="max-width:420px">
+<h3 id="authTitle">Log in to start clipping</h3>
+<p class="dim" id="authMsg" role="status"></p>
+<div class="row" style="flex-direction:column;align-items:stretch;gap:8px">
+<input type="email" id="authEmail" placeholder="Email" autocomplete="email">
+<input type="password" id="authPassword" placeholder="Password (8+ characters)" autocomplete="current-password">
+</div>
+<div class="row" style="margin-top:10px">
+<button class="dark" id="authSubmit">Log in</button>
+<button type="button" id="authToggle">Need an account? Sign up</button>
+</div>
+<p class="dim" style="margin-top:8px"><a href="#" id="authForgot">Forgot password?</a></p>
+</div>
+<div id="resetGate" class="card" hidden style="max-width:420px">
+<h3>Set a new password</h3>
+<p class="dim" id="resetMsg" role="status"></p>
+<input type="password" id="resetPassword" placeholder="New password (8+ characters)" autocomplete="new-password">
+<div class="row" style="margin-top:10px"><button class="dark" id="resetSubmit">Set password</button></div>
+</div>
+<div id="verifyNotice" class="card" hidden style="max-width:420px">
+<p class="dim" id="verifyMsg">Check your email to verify your account.</p>
+<button id="resendVerify">Resend verification email</button>
+</div>
+<div id="studioInner" hidden>
 <p class="dim" id="usage"></p>
 <div class="card" style="margin-bottom:14px"><strong>Is your video on YouTube?</strong>
 <form id="ytForm" class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button>Show</button></form>
@@ -155,6 +179,7 @@ header a{text-decoration:none;font-weight:500}
 </div>
 </div>
 <video id="source" playsinline preload="auto"></video>
+</div>
 </section>
 
 <style>
@@ -273,14 +298,92 @@ let cam = { x: .85, y: .2 };
 const video = $('source'), pv = $('preview').getContext('2d');
 const fmt = s => { s = Math.max(0, Math.round(s)); const h = s / 3600 | 0, m = (s / 60 | 0) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
 
-/* ---------- plans and usage ---------- */
-const month = () => new Date().toISOString().slice(0, 7);
-const used = () => { const [m, n] = (store.get('nexra-used') || '').split(':'); return m === month() ? +n || 0 : 0; };
-const countSave = () => { store.set('nexra-used', month() + ':' + (used() + 1)); showUsage(); };
+/* ---------- account, plan and usage (server-enforced; see functions/api/auth.js + save.js) ---------- */
+let authUser = null, authMode = 'login', usageUsed = 0, usageLimit = 3;
+const used = () => usageUsed;
+async function countSave() {
+  const r = await fetch('/api/save', { method: 'POST' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.ok) throw Object.assign(new Error(d.error || 'You have used all your clips for this month.'), { upsell: true });
+  usageUsed = d.saves; if (d.limit != null) usageLimit = d.limit; else if (d.limit === null) usageLimit = Infinity;
+  showUsage();
+}
 const freeCaption = () => planId === 'free' && !store.get('nexra-freecap');
+function showStudio(show) { $('studioInner').hidden = !show; $('authGate').hidden = show || !$('resetGate').hidden; }
+async function refreshAuth() {
+  let d;
+  try { d = await (await fetch('/api/auth', { cache: 'no-store' })).json(); } catch { d = { user: null }; }
+  authUser = d.user || null;
+  if (d.usage) { usageUsed = d.usage.used; usageLimit = d.usage.limit == null ? Infinity : d.usage.limit; }
+  $('logoutBtn').hidden = !authUser;
+  if (authUser) {
+    setPlan(PLANS[authUser.plan] ? authUser.plan : 'free');
+    $('planTag').textContent = plan.name + ' plan \u2014 ' + authUser.email;
+    $('verifyNotice').hidden = authUser.emailVerified !== false;
+    showStudio(true);
+  } else {
+    $('verifyNotice').hidden = true;
+    showStudio(false);
+  }
+}
+function renderAuthGate() {
+  $('authTitle').textContent = authMode === 'login' ? 'Log in to start clipping' : 'Create your account';
+  $('authSubmit').textContent = authMode === 'login' ? 'Log in' : 'Sign up';
+  $('authToggle').textContent = authMode === 'login' ? 'Need an account? Sign up' : 'Already have an account? Log in';
+}
+$('authToggle').onclick = () => { authMode = authMode === 'login' ? 'signup' : 'login'; $('authMsg').textContent = ''; renderAuthGate(); };
+$('authSubmit').onclick = async () => {
+  const email = $('authEmail').value.trim(), password = $('authPassword').value;
+  if (!email || !password) { $('authMsg').textContent = 'Enter your email and password.'; return; }
+  $('authSubmit').disabled = true; $('authMsg').textContent = authMode === 'login' ? 'Logging in...' : 'Creating your account...';
+  try {
+    const r = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: authMode, email, password }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { $('authMsg').textContent = d.error || 'Something went wrong.'; return; }
+    $('authPassword').value = '';
+    await refreshAuth();
+    if (authMode === 'signup') $('authMsg').textContent = d.verificationEmailed ? 'Account created! Check your email to verify it.' : 'Account created!';
+  } catch { $('authMsg').textContent = 'Could not reach the server. Try again.'; }
+  finally { $('authSubmit').disabled = false; }
+};
+$('authForgot').onclick = async e => {
+  e.preventDefault();
+  const email = $('authEmail').value.trim();
+  if (!email) { $('authMsg').textContent = 'Enter your email above first, then click "Forgot password?" again.'; return; }
+  $('authMsg').textContent = 'If that email has an account, a reset link is on its way.';
+  try { await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'forgot', email }) }); } catch {}
+};
+$('resendVerify').onclick = async () => {
+  $('resendVerify').disabled = true;
+  try {
+    const r = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'resend-verify' }) });
+    const d = await r.json().catch(() => ({}));
+    $('verifyMsg').textContent = d.ok ? 'Verification email sent \u2014 check your inbox.' : (d.error || 'Could not send it. Try again.');
+  } catch { $('verifyMsg').textContent = 'Could not reach the server. Try again.'; }
+  $('resendVerify').disabled = false;
+};
+$('resetSubmit').onclick = async () => {
+  const password = $('resetPassword').value;
+  const token = new URLSearchParams(location.search).get('reset');
+  if (!password || password.length < 8) { $('resetMsg').textContent = 'Password must be 8+ characters.'; return; }
+  $('resetSubmit').disabled = true;
+  try {
+    const r = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'reset', token, password }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { $('resetMsg').textContent = d.error || 'That reset link is invalid or has expired.'; $('resetSubmit').disabled = false; return; }
+    $('resetMsg').textContent = 'Password updated \u2014 you can log in now.';
+    $('resetGate').hidden = true;
+    history.replaceState(null, '', location.pathname + location.hash);
+    renderAuthGate(); showStudio(!!authUser);
+  } catch { $('resetMsg').textContent = 'Could not reach the server. Try again.'; $('resetSubmit').disabled = false; }
+};
+$('logoutBtn').onclick = async () => {
+  try { await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }); } catch {}
+  await refreshAuth();
+};
 function showUsage() {
   $('caption').textContent = plan.captions ? 'Add captions' : freeCaption() ? 'Add captions (1 free)' : 'Add captions (Base)';
-  $('usage').textContent = plan.saves === Infinity ? 'Max plan: unlimited clips.' : Math.max(0, plan.saves - used()) + ' of ' + plan.saves + ' clips left this month on the ' + plan.name + ' plan.';
+  $('usage').textContent = usageLimit === Infinity ? plan.name + ' plan: unlimited clips.' : Math.max(0, usageLimit - used()) + ' of ' + usageLimit + ' clips left this month on the ' + plan.name + ' plan.';
 }
 function setPlan(id) {
   planId = id; plan = PLANS[id];
@@ -380,7 +483,19 @@ async function unlock(query) {
     status.textContent = error.message || 'Could not check that code right now.';
   }
 }
-$('useKey').onclick = () => unlock('key=' + encodeURIComponent($('key').value.trim()));
+$('useKey').onclick = async () => {
+  const entered = $('key').value.trim();
+  if (!authUser) return unlock('key=' + encodeURIComponent(entered)); // not logged in: old anonymous preview only; Studio still requires login
+  const status = $('keyMsg');
+  status.textContent = 'Checking code...';
+  try {
+    const r = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'redeem', key: entered }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) throw new Error(d.error || 'That code was not accepted.');
+    await refreshAuth();
+    status.textContent = 'Your ' + PLANS[d.plan].name + ' plan is unlocked on your account.';
+  } catch (error) { status.textContent = error.message || 'Could not check that code right now.'; }
+};
 $('copyKey').onclick = () => navigator.clipboard.writeText(store.get('nexra-key') || '').then(() => $('keyMsg').textContent = 'Key copied.', () => $('keyMsg').textContent = store.get('nexra-key'));
 $('findPlan').onclick = async () => {
   const email = $('findEmail').value.trim();
@@ -756,16 +871,15 @@ async function exportClips(list) {
   try {
     if (!window.VideoEncoder) throw new Error('This browser cannot make videos. Use a recent Chrome or Edge.');
     for (const c of list) {
-      if (plan.captions && !c.words && used() < plan.saves) await captionClip(c).catch(e => { console.error(e); uncaptioned++; });
+      if (plan.captions && !c.words && used() < usageLimit) await captionClip(c).catch(e => { console.error(e); uncaptioned++; });
       const o = options(), W = Math.min(+$('quality').value, plan.res);
       const key = JSON.stringify([file.name, file.size, c, o, W]);
       let blob = rendered.get(key);
       if (!blob) {
-        if (used() >= plan.saves) throw Object.assign(new Error('You have used all ' + plan.saves + ' clips for this month.'), { upsell: true });
+        await countSave(); // server-side check + increment; throws (with .upsell) if the plan's limit is reached
         status('Making your clip...', 0);
         blob = await render(c, o, W);
         rendered.clear(); rendered.set(key, blob);
-        countSave();
       }
       await save(blob, 'nexra-' + fmt(c.start).replace(/:/g, '-') + '.mp4');
       done++;
@@ -781,6 +895,21 @@ $('all').onclick = () => { if (need(plan.batch, 'Save all', 'Pro')) exportClips(
 
 /* ---------- start ---------- */
 setPlan('free');
+renderAuthGate();
+async function handleAuthLinks() {
+  const params = new URLSearchParams(location.search);
+  const verifyToken = params.get('verify'), resetToken = params.get('reset');
+  if (verifyToken) {
+    try {
+      const r = await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'verify', token: verifyToken }) });
+      const d = await r.json().catch(() => ({}));
+      $('authMsg').textContent = d.ok ? 'Email verified \u2014 you can log in now.' : (d.error || 'That verification link is invalid or has expired.');
+    } catch { $('authMsg').textContent = 'Could not reach the server to verify your email.'; }
+    history.replaceState(null, '', location.pathname + location.hash);
+  }
+  if (resetToken) { $('resetGate').hidden = false; $('authGate').hidden = true; }
+}
+handleAuthLinks().then(refreshAuth);
 const session = new URLSearchParams(location.search).get('session_id');
 if (session) { history.replaceState(null, '', location.pathname + '#pricing'); unlock('session_id=' + encodeURIComponent(session)); }
 else if (store.get('nexra-key')) unlock('key=' + encodeURIComponent(store.get('nexra-key')));

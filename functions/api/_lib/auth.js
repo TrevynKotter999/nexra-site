@@ -169,10 +169,11 @@ export async function sendMail(env, { to, subject, text }) {
 
 // ---- Plan / usage ----
 
+// Keep these in sync with the PLANS table in index.html (the `saves` field).
 export const PLAN_LIMITS = {
   free: { clipsPerMonth: 3 },
-  base: { clipsPerMonth: 30 },
-  pro: { clipsPerMonth: 150 },
+  base: { clipsPerMonth: 10 },
+  pro: { clipsPerMonth: 30 },
   max: { clipsPerMonth: Infinity },
 };
 
