@@ -26,7 +26,7 @@ Respond ONLY with valid JSON:
 {"startIdx":0,"endIdx":3,"score":85,"hook":"Wait until he realizes this..."}`;
 
   try {
-    const out = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+    const out = await env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', {
       messages: [
         { role: 'system', content: system },
         { role: 'user', content: transcript.slice(0, 6000) }

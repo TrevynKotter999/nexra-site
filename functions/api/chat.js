@@ -28,7 +28,7 @@ export async function onRequestPost({ request, env }) {
     .map(m => ({ role: m.role, content: m.content.slice(0, 500) }));
   if (history.at(-1)?.role !== 'user') return json({ error: 'bad request' }, 400);
   try {
-    const out = await env.AI.run(env.CHAT_MODEL || '@cf/meta/llama-3.1-8b-instruct', { messages: [{ role: 'system', content: FACTS }, ...history], max_tokens: 220 });
+    const out = await env.AI.run(env.CHAT_MODEL || '@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: FACTS }, ...history], max_tokens: 220 });
     return out?.response ? json({ reply: out.response }) : json({ error: 'empty' }, 502);
   } catch { return json({ error: 'busy' }, 503); }
 }
