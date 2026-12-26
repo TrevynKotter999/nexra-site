@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>try{if(localStorage.getItem('nexra-theme')!=='light')document.documentElement.classList.add('dark');}catch{document.documentElement.classList.add('dark');}</script>
+<script>try{var d=document.documentElement.classList,s=localStorage;if(s.getItem('nexra-theme')!=='light')d.add('dark');if(s.getItem('nexra-sidebar')==='off')d.add('hide-side');if(s.getItem('nexra-compact')==='on')d.add('compact');if(s.getItem('nexra-motion')==='on')d.add('reduce-motion');var ac=s.getItem('nexra-accent');if(ac&&ac!=='default')document.documentElement.setAttribute('data-accent',ac);}catch{document.documentElement.classList.add('dark');}</script>
 <style>html.dark,html.dark body{background:#090909;color:#f5f5f3}</style>
 <title>Nexra | Nexra.Ai - Turn Streams into Vertical Clips</title>
 <link rel="canonical" href="https://nexraclips.pages.dev/">
@@ -72,7 +72,20 @@ header a{text-decoration:none;font-weight:500}
 @media(min-width:1101px){.top-left-tools{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:25}header .wrap{padding-left:224px;max-width:1304px}}
 .settings-wrap,.projects-wrap{position:relative;flex-shrink:0}
 #settingsBtn,#projectsBtn{padding:6px 13px;font-size:.82rem;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
-#settingsMenu{position:absolute;left:0;top:calc(100% + 10px);width:268px;padding:14px;border-radius:16px;background:#fff;border:1px solid #e2e2dd;box-shadow:0 18px 44px rgba(0,0,0,.14);z-index:30}
+#settingsMenu{position:absolute;left:0;top:calc(100% + 10px);width:292px;max-width:calc(100vw - 24px);padding:14px;border-radius:16px;background:#fff;border:1px solid #e2e2dd;box-shadow:0 18px 44px rgba(0,0,0,.14);z-index:30}
+.set-pill{padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700;min-width:58px}
+.set-reset{width:100%;margin-top:8px;padding:7px 10px;border-radius:9px;font-size:.78rem;font-weight:600}
+html.hide-side #side{display:none!important}
+html.compact section{padding-top:34px;padding-bottom:34px}
+html.compact .card{padding:18px}
+html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+html[data-accent="blue"]{--nx-accent:#3b82f6;--nx-accent-ink:#ffffff}
+html[data-accent="purple"]{--nx-accent:#8b5cf6;--nx-accent-ink:#ffffff}
+html[data-accent="emerald"]{--nx-accent:#10b981;--nx-accent-ink:#07130e}
+html[data-accent="amber"]{--nx-accent:#f59e0b;--nx-accent-ink:#140e02}
+html[data-accent] button.dark,html[data-accent] .btn.dark,html[data-accent] #planTag,html[data-accent] .proj-new-btn,html[data-accent] #chat header,html[data-accent] .hero h1 span{background:var(--nx-accent)!important;border-color:var(--nx-accent)!important;color:var(--nx-accent-ink)!important}
+html[data-accent] .kicker-dot{background:var(--nx-accent)!important}
+html[data-accent] a:focus-visible,html[data-accent] button:focus-visible,html[data-accent] input:focus,html[data-accent] select:focus{border-color:var(--nx-accent)!important}
 #projectsPage{position:fixed;inset:0;z-index:60;overflow-y:auto;padding:clamp(18px,4vw,40px) clamp(16px,5vw,48px);background:rgba(247,247,244,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .26s cubic-bezier(.16,1,.3,1),transform .26s cubic-bezier(.16,1,.3,1)}
 #projectsPage.open{opacity:1;transform:none;pointer-events:auto}
 .proj-shell{max-width:1080px;margin:0 auto}
@@ -115,7 +128,7 @@ header a{text-decoration:none;font-weight:500}
 #planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
 @media(max-width:620px){header nav.row,#activeSection{display:none!important}header .wrap{gap:5px;padding:0 10px;min-height:56px}.logo img{width:68px;height:22px}#acctPill{padding:4px 8px;font-size:.71rem;max-width:80px;overflow:hidden;text-overflow:ellipsis}#planTag{padding:3px 8px;font-size:.71rem}#settingsBtn,#projectsBtn{padding:4px 8px;font-size:.71rem}}
 </style>
-<header><div class="wrap"><div class="top-left-tools"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" type="button" role="switch" aria-checked="true">On</button></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div></div></div><div class="projects-wrap"><button id="projectsBtn" type="button" aria-expanded="false">My projects</button></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><div class="top-left-tools"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" class="set-pill" type="button" role="switch" aria-checked="true">On</button></div><div class="set-row"><span>Accent color</span><select id="accentSelect" aria-label="Accent color"><option value="default">Default</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="emerald">Emerald</option><option value="amber">Amber</option></select></div><div class="set-row"><span>Show sidebar</span><button id="sidebarToggle" class="set-pill" type="button" role="switch" aria-checked="true">On</button></div><div class="set-row"><span>Compact layout</span><button id="compactToggle" class="set-pill" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Reduce animations</span><button id="motionToggle" class="set-pill" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Start page</span><select id="startPageSelect" aria-label="Start page"><option value="home">Home</option><option value="studio">Studio</option><option value="projects">My projects</option></select></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div><button id="resetSettingsBtn" class="set-reset" type="button">Reset defaults</button></div></div><div class="projects-wrap"><button id="projectsBtn" type="button" aria-expanded="false">My projects</button></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
 <div id="projectsPage" role="dialog" aria-modal="true" aria-labelledby="projectsPageTitle" hidden>
   <div class="proj-shell">
     <div class="proj-topbar">
@@ -1364,15 +1377,63 @@ $('all').onclick = () => { if (need(plan.batch, 'Save all', 'Pro')) exportClips(
 /* ---------- start ---------- */
 setPlan('free');
 /* ---------- website settings & dark/light mode ---------- */
+function setSwitch(btnId, on, cls, invertClass) {
+  const active = invertClass ? !on : on;
+  document.documentElement.classList.toggle(cls, active);
+  const b = $(btnId);
+  b.setAttribute('aria-checked', on);
+  b.textContent = on ? 'On' : 'Off';
+  b.classList.toggle('dark', on);
+}
 function applyTheme(dark) {
-  document.documentElement.classList.toggle('dark', dark);
-  $('themeToggle').setAttribute('aria-checked', dark);
-  $('themeToggle').textContent = dark ? 'On' : 'Off';
-  $('themeToggle').classList.toggle('dark', dark);
+  setSwitch('themeToggle', dark, 'dark', false);
   store.set('nexra-theme', dark ? 'dark' : 'light');
 }
+function applySidebar(show) {
+  setSwitch('sidebarToggle', show, 'hide-side', true);
+  store.set('nexra-sidebar', show ? 'on' : 'off');
+}
+function applyCompact(on) {
+  setSwitch('compactToggle', on, 'compact', false);
+  store.set('nexra-compact', on ? 'on' : 'off');
+}
+function applyMotion(reduce) {
+  setSwitch('motionToggle', reduce, 'reduce-motion', false);
+  store.set('nexra-motion', reduce ? 'on' : 'off');
+}
+function applyAccent(val) {
+  const v = val || 'default';
+  if (v === 'default') document.documentElement.removeAttribute('data-accent');
+  else document.documentElement.setAttribute('data-accent', v);
+  $('accentSelect').value = v;
+  store.set('nexra-accent', v);
+}
+function applyStartPage(val) {
+  const v = val || 'home';
+  $('startPageSelect').value = v;
+  store.set('nexra-start', v);
+}
 applyTheme(store.get('nexra-theme') !== 'light');
+applySidebar(store.get('nexra-sidebar') !== 'off');
+applyCompact(store.get('nexra-compact') === 'on');
+applyMotion(store.get('nexra-motion') === 'on');
+applyAccent(store.get('nexra-accent') || 'default');
+applyStartPage(store.get('nexra-start') || 'home');
+
 $('themeToggle').onclick = () => applyTheme(!document.documentElement.classList.contains('dark'));
+$('sidebarToggle').onclick = () => applySidebar(document.documentElement.classList.contains('hide-side'));
+$('compactToggle').onclick = () => applyCompact(!document.documentElement.classList.contains('compact'));
+$('motionToggle').onclick = () => applyMotion(!document.documentElement.classList.contains('reduce-motion'));
+$('accentSelect').onchange = e => applyAccent(e.target.value);
+$('startPageSelect').onchange = e => applyStartPage(e.target.value);
+$('resetSettingsBtn').onclick = () => {
+  applyTheme(true);
+  applyAccent('default');
+  applySidebar(true);
+  applyCompact(false);
+  applyMotion(false);
+  applyStartPage('home');
+};
 $('settingsBtn').onclick = e => {
   e.stopPropagation();
   const open = $('settingsMenu').hidden;
@@ -1489,6 +1550,11 @@ $('newProjectBtn').onclick = () => startNewProject('');
 $('projectsPage').onclick = e => { if (e.target === $('projectsPage')) closeProjectsPage(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('projectsPage').hidden) closeProjectsPage(); });
 if (location.hash === '#projects') openProjectsPage();
+else if (!location.hash) {
+  const sp = store.get('nexra-start') || 'home';
+  if (sp === 'projects') openProjectsPage();
+  else if (sp === 'studio' && $('studio')) setTimeout(() => $('studio').scrollIntoView({ behavior: 'auto', block: 'start' }), 40);
+}
 document.addEventListener('click', () => {
   if (!$('settingsMenu').hidden) { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); }
 });
