@@ -160,23 +160,32 @@ header a{text-decoration:none;font-weight:500}
 <canvas id="timeline" width="1000" height="80" aria-label="Loudness timeline. Click to move."></canvas>
 <div id="editor" class="card">
 <div>
+<div class="ed-sec-head"><span>DETECTED CLIPS</span><span class="dim">Click to preview</span></div>
 <div class="clips" id="list"></div>
-<div class="row group"><span>Start</span><button data-nudge="start" data-by="-5">-5s</button><button data-nudge="start" data-by="5">+5s</button><span>End</span><button data-nudge="end" data-by="-5">-5s</button><button data-nudge="end" data-by="5">+5s</button><button id="add">Add clip from here</button></div>
-<div class="group">
-<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">Enhanced 720p</option><option value="1080" id="qOpt">1080p (Base)</option><option value="1440" id="q1440Opt">1440p (Max)</option></select></label></div>
-<label id="posWrap">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
-<div id="camWrap" hidden><p class="dim">Click your facecam in the picture below.</p><canvas id="cam" width="480" height="270"></canvas><label>Facecam box size<input type="range" id="camSize" min="10" max="60" value="28"></label></div>
+<div class="group ed-card">
+<div class="ed-kicker">TIMING &amp; TRIM</div>
+<div class="row trim-row"><span>Start</span><button data-nudge="start" data-by="-5">-5s</button><button data-nudge="start" data-by="5">+5s</button><span>End</span><button data-nudge="end" data-by="-5">-5s</button><button data-nudge="end" data-by="5">+5s</button><button id="add">+ Add clip</button></div>
 </div>
-<div class="group"><label><span id="hookLbl">Hook title (Pro)</span><input type="text" id="hook" maxlength="60" placeholder="Wait for the ending..."></label></div>
-<div class="group">
-<div class="row"><button id="caption">Add captions</button><label>Style <select id="style"><option value="highlight">Word highlight</option><option value="clean">Clean</option><option value="pop" id="popOpt">Yellow pop (Pro)</option><option value="box" id="boxOpt">Black box (Pro)</option></select></label></div>
+<div class="group ed-card">
+<div class="ed-kicker">FRAMING &amp; QUALITY</div>
+<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">Enhanced 720p</option><option value="1080" id="qOpt">1080p (Base)</option><option value="1440" id="q1440Opt">1440p (Max)</option></select></label></div>
+<label id="posWrap" style="display:block;margin-top:10px">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
+<div id="camWrap" hidden style="margin-top:10px"><p class="dim">Click your facecam in the picture below.</p><canvas id="cam" width="480" height="270"></canvas><label>Facecam box size<input type="range" id="camSize" min="10" max="60" value="28"></label></div>
+</div>
+<div class="group ed-card">
+<div class="ed-kicker">HOOK &amp; CAPTIONS</div>
+<label><span id="hookLbl">Hook title (Pro)</span><input type="text" id="hook" maxlength="60" placeholder="Wait for the ending..." style="margin-top:6px"></label>
+<div class="row" style="margin-top:12px"><button id="caption">Add captions</button><label>Style <select id="style"><option value="highlight">Word highlight</option><option value="clean">Clean</option><option value="pop" id="popOpt">Yellow pop (Pro)</option><option value="box" id="boxOpt">Black box (Pro)</option></select></label></div>
 <div id="words"></div>
 </div>
 <div id="edStatus" hidden style="margin-top:12px;padding:12px 14px;border:1px solid #e6e6e3;border-radius:12px;background:#fafaf8"><div class="row" style="justify-content:space-between;font-size:.86rem"><strong id="edMsg"></strong><span class="dim" id="edPct"></span></div><progress id="edBar" max="1" value="0" style="margin-top:6px;height:7px;border-radius:999px"></progress></div>
-<div class="row group"><button id="play">Play preview</button><button class="dark" id="export">Save clip</button><button id="all">Save all (Pro)</button></div>
-<p class="dim" id="planNote" style="margin-top:8px"></p>
+<div class="row group ed-actions"><button id="play">Play preview</button><button class="dark" id="export">Save clip</button><button id="all">Save all (Pro)</button></div>
+<p class="dim" id="planNote" style="margin-top:10px;font-size:.84rem"></p>
 </div>
+<div class="preview-stage">
+<div class="preview-head"><span><i class="live-dot"></i>VERTICAL PREVIEW</span><span>9:16</span></div>
 <canvas id="preview" width="540" height="960" aria-label="Vertical preview"></canvas>
+</div>
 </div>
 </div>
 <video id="source" playsinline preload="auto"></video>
@@ -1240,8 +1249,23 @@ button.dark:hover:not(:disabled),.btn.dark:hover{background:#222;border-color:#2
 #status{padding:14px 18px;border:1px solid #e6e6e3;border-radius:14px;background:#fafaf8}
 #status progress{margin-top:8px;height:6px;border-radius:999px;overflow:hidden}
 #timeline{border-radius:12px;border:1px solid #e6e6e3;background:#fafaf9;cursor:pointer}
-#preview{border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.16)}
-#editor .group+.group{border-top:1px solid #efefec;padding-top:14px;margin-top:14px}
+#editor{padding:24px;border-radius:22px;background:linear-gradient(180deg,#fff,#fafaf8)}
+#editor .ed-sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:.69rem;font-weight:750;letter-spacing:.1em;color:#666}
+#editor .clips{max-height:152px;overflow:auto;padding:2px 2px 6px;gap:7px}
+#editor .clips button{padding:7px 11px;font-size:.8rem;font-weight:600;border-radius:10px;background:#fff}
+#editor .clips button[aria-pressed=true]{background:#0a0a0a;color:#fff;border-color:#0a0a0a;box-shadow:0 6px 14px rgba(0,0,0,.15)}
+#editor .ed-card{background:#f7f7f4;border:1px solid #e8e8e3;border-radius:15px;padding:13px 15px;margin-top:12px!important}
+#editor .ed-kicker{font-size:.65rem;font-weight:800;letter-spacing:.11em;color:#777;margin-bottom:9px}
+#editor .trim-row{gap:7px;font-size:.84rem;font-weight:600}
+#editor .trim-row button{padding:6px 11px;font-size:.8rem;border-radius:9px}
+#editor .trim-row #add{margin-left:auto}
+#editor .ed-actions{border-top:1px solid #e8e8e3;padding-top:14px;margin-top:14px!important}
+#editor .ed-actions #export{flex:1;min-width:140px;padding:11px 18px}
+.preview-stage{background:linear-gradient(160deg,#181818,#0a0a0a);border:1px solid #2a2a2a;border-radius:22px;padding:14px;box-shadow:0 24px 56px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08);display:flex;flex-direction:column;gap:11px;align-self:start}
+.preview-head{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:.64rem;font-weight:750;letter-spacing:.12em;padding:0 4px}
+.preview-head span{display:flex;align-items:center;gap:6px}
+.live-dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.2)}
+#preview{border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
 #features{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% -15%,#292929 0,#101010 52%,#080808 100%);color:#fff}
 #features:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
 #features>.wrap{position:relative;z-index:1}
