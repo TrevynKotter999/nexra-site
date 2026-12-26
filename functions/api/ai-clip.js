@@ -31,15 +31,16 @@ Respond ONLY with valid JSON:
         { role: 'system', content: system },
         { role: 'user', content: transcript.slice(0, 6000) }
       ],
-      max_tokens: 140
+      response_format: { type: 'json_object' },
+      max_tokens: 180
     });
     let parsed;
     if (out?.response && typeof out.response === 'object') {
       parsed = out.response;
     } else {
-      const raw = String(out?.response || '');
+      const raw = String(out?.response ?? '');
       const m = raw.match(/\{[\s\S]*\}/);
-      if (!m) return json({ ok: false, error: 'parse' }, 502);
+      if (!m) return json({ ok: false, error: 'parse', raw: raw.slice(0, 200) }, 502);
       parsed = JSON.parse(m[0]);
     }
     const startIdx = Math.max(0, Math.min(sentences.length - 1, Math.floor(Number(parsed.startIdx))));
