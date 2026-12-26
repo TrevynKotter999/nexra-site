@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem('nexra-theme')!=='light')document.documentElement.classList.add('dark');}catch{document.documentElement.classList.add('dark');}</script>
+<title>Auto Captions · Nexra.Ai</title>
+<style>
+  :root{--bg:#f7f7f4;--card:#fff;--border:#e2e2dc;--text:#111;--muted:#666;--accent:#0a0a0a;--accent-ink:#fff}
+  html.dark{--bg:#09090b;--card:#141418;--border:rgba(255,255,255,.12);--text:#f5f5f3;--muted:#a1a1aa;--accent:#fff;--accent-ink:#0a0a0a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(250,204,21,.12),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,48px);border-bottom:1px solid var(--border)}
+  .pill{padding:8px 15px;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--card)}
+  .pill.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  main{max-width:980px;margin:0 auto;padding:44px clamp(16px,5vw,32px) 72px}
+  .tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);background:var(--card);margin-bottom:12px}
+  h1{font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.04em;margin:0 0 10px}
+  .lead{color:var(--muted);max-width:600px;margin:0 0 28px;line-height:1.55}
+  .styles-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .st-card{padding:18px;border-radius:18px;border:1px solid var(--border);background:var(--card);cursor:pointer;text-align:left;color:var(--text);font:inherit}
+  .st-card.active{border:2px solid #facc15}
+  .st-card strong{display:block;margin-bottom:4px}
+  .st-card small{color:var(--muted)}
+  .stage{border-radius:24px;background:#0a0a0a;border:1px solid var(--border);padding:54px 20px;text-align:center;margin-bottom:24px}
+  .cap-preview{font-size:clamp(1.6rem,4vw,2.4rem);font-weight:800;color:#fff}
+  .cta{display:inline-flex;padding:13px 24px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}
+  @media(max-width:740px){.styles-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <a class="pill" href="/">← Back to Home</a>
+  <div style="display:flex;gap:10px">
+    <a class="pill" href="/#pricing">Pricing</a>
+    <a class="pill primary" href="/#studio">Open Studio</a>
+  </div>
+</header>
+<main>
+  <span class="tag">1 Free, then Base · Caption Style Lab</span>
+  <h1>Auto Captions</h1>
+  <p class="lead">Speech-to-text captions that light up word by word right in your browser. Pick a style below to preview it.</p>
+  <div class="styles-grid" id="grid">
+    <button class="st-card active" data-s="highlight"><strong>Word highlight</strong><small>Green active word</small></button>
+    <button class="st-card" data-s="clean"><strong>Clean white</strong><small>Minimal crisp text</small></button>
+    <button class="st-card" data-s="pop"><strong>Yellow pop</strong><small>Pro &amp; Max</small></button>
+    <button class="st-card" data-s="box"><strong>Black box</strong><small>Pro &amp; Max</small></button>
+  </div>
+  <div class="stage"><div class="cap-preview" id="demo">wait for <span style="color:#2ecc71">this</span> part</div></div>
+  <a class="cta" id="goBtn" href="/?style=highlight#studio">Use Word highlight in Studio →</a>
+</main>
+<script>
+const demo = document.getElementById('demo');
+const go = document.getElementById('goBtn');
+document.querySelectorAll('#grid .st-card').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#grid .st-card').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  const s = b.dataset.s;
+  go.href = '/?style=' + s + '#studio';
+  if (s === 'highlight') { demo.innerHTML = 'wait for <span style="color:#2ecc71">this</span> part'; go.textContent = 'Use Word highlight in Studio →'; }
+  else if (s === 'clean') { demo.innerHTML = 'wait for this part'; go.textContent = 'Use Clean white in Studio →'; }
+  else if (s === 'pop') { demo.innerHTML = 'wait for <span style="color:#facc15">THIS</span> part'; go.textContent = 'Use Yellow pop in Studio →'; }
+  else { demo.innerHTML = '<span style="background:#000;border:2px solid #fff;padding:6px 14px;border-radius:10px">wait for this part</span>'; go.textContent = 'Use Black box in Studio →'; }
+});
+</script>
+</body>
+</html>

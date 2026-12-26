@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem('nexra-theme')!=='light')document.documentElement.classList.add('dark');}catch{document.documentElement.classList.add('dark');}</script>
+<title>Save All Clips · Nexra.Ai</title>
+<style>
+  :root{--bg:#f7f7f4;--card:#fff;--border:#e2e2dc;--text:#111;--muted:#666;--accent:#0a0a0a;--accent-ink:#fff}
+  html.dark{--bg:#09090b;--card:#141418;--border:rgba(255,255,255,.12);--text:#f5f5f3;--muted:#a1a1aa;--accent:#fff;--accent-ink:#0a0a0a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(255,255,255,.07),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,48px);border-bottom:1px solid var(--border)}
+  .pill{padding:8px 15px;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--card)}
+  .pill.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  main{max-width:960px;margin:0 auto;padding:48px clamp(16px,5vw,32px) 72px}
+  .tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);background:var(--card);margin-bottom:12px}
+  h1{font-size:clamp(2.1rem,5vw,3.4rem);letter-spacing:-.04em;margin:0 0 12px}
+  .lead{color:var(--muted);max-width:600px;margin:0 0 28px;line-height:1.55}
+  .metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px}
+  .metric{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--border)}
+  .metric small{display:block;color:var(--muted);font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+  .metric b{font-size:1.25rem}
+  .queue{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:28px}
+  .q-card{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+  .q-card span{color:#2ecc71;font-weight:700;font-size:.86rem}
+  .cta{display:inline-flex;padding:13px 24px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}
+  @media(max-width:680px){.metrics,.queue{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="pill" href="/">← Back to Home</a>
+  <div style="display:flex;gap:10px">
+    <a class="pill" href="/#pricing">Pricing</a>
+    <a class="pill primary" href="/#studio">Open Studio</a>
+  </div>
+</header>
+<main>
+  <span class="tag">Pro &amp; Max · Batch Export Queue</span>
+  <h1>Save All Clips</h1>
+  <p class="lead">Export every highlight clip from a single scan in one click using hardware-accelerated browser encoding.</p>
+  <div class="metrics">
+    <div class="metric"><small>Frame Rate</small><b>60 FPS+</b></div>
+    <div class="metric"><small>Max Quality</small><b>1440p (Max)</b></div>
+    <div class="metric"><small>Server Upload</small><b>0s · Private</b></div>
+  </div>
+  <div class="queue">
+    <div class="q-card"><div><strong>Clip #1 · Hype 100</strong><br><small style="color:var(--muted)">45s · 9:16 MP4</small></div><span>✓ Ready</span></div>
+    <div class="q-card"><div><strong>Clip #2 · Hype 94</strong><br><small style="color:var(--muted)">30s · 9:16 MP4</small></div><span>✓ Ready</span></div>
+    <div class="q-card"><div><strong>Clip #3 · Hype 89</strong><br><small style="color:var(--muted)">60s · 9:16 MP4</small></div><span>✓ Ready</span></div>
+    <div class="q-card"><div><strong>Clip #4 · Hype 84</strong><br><small style="color:var(--muted)">30s · 9:16 MP4</small></div><span>✓ Ready</span></div>
+  </div>
+  <a class="cta" href="/#studio">Open Batch Studio →</a>
+</main>
+</body>
+</html>

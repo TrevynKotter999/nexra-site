@@ -217,13 +217,13 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 </style>
 <nav id="side" aria-label="Workspace navigation"><strong>Workspace</strong>
 <a href="#tour" id="sideTourLink">What Nexra.Ai can do<small>Feature overview</small></a>
-<a href="#studio" id="sideHighlights">Find highlights<small>Free</small></a>
-<a href="#studio" id="sideVertical">Make vertical clips<small>Free</small></a>
-<a href="#ytForm">YouTube clipper<small>Free</small></a>
-<a href="#studio" data-gate="captions">Auto captions<small>1 free, then Base</small></a>
-<a href="#studio" data-gate="cam">Facecam layout<small>Pro and Max</small></a>
-<a href="#studio" data-gate="hook">Hook titles<small>Pro and Max</small></a>
-<a href="#studio" data-gate="batch">Save all clips<small>Pro and Max</small></a>
+<a href="/find-highlights.html" id="sideHighlights">Find highlights<small>Free</small></a>
+<a href="/vertical-clips.html" id="sideVertical">Make vertical clips<small>Free</small></a>
+<a href="/youtube-clipper.html">YouTube clipper<small>Free</small></a>
+<a href="/auto-captions.html" data-gate="captions">Auto captions<small>1 free, then Base</small></a>
+<a href="/facecam-layout.html" data-gate="cam">Facecam layout<small>Pro and Max</small></a>
+<a href="/hook-titles.html" data-gate="hook">Hook titles<small>Pro and Max</small></a>
+<a href="/save-all.html" data-gate="batch">Save all clips<small>Pro and Max</small></a>
 <a href="#pricing">Plans and pricing</a>
 <a href="#accountBox" id="sideAccount">Account login<small>Sign in or sign up</small></a>
 <a href="#unlockBox" id="sideLogin">Enter code<small>License key &amp; lookup</small></a>
@@ -719,26 +719,9 @@ function setActiveSide(link) {
     $('activeSection').hidden = false;
   }
 }
-const TOOL_IDS = ['highlights', 'vertical', 'youtube', 'captions', 'facecam', 'hooks', 'batch'];
-function toolForLink(a) {
-  if (a.id === 'sideHighlights') return 'highlights';
-  if (a.id === 'sideVertical') return 'vertical';
-  if (a.getAttribute('href') === '#ytForm') return 'youtube';
-  if (a.dataset.gate === 'captions') return 'captions';
-  if (a.dataset.gate === 'cam') return 'facecam';
-  if (a.dataset.gate === 'hook') return 'hooks';
-  if (a.dataset.gate === 'batch') return 'batch';
-  return null;
-}
-sideLinks.forEach(a => a.onclick = e => {
+sideLinks.forEach(a => a.onclick = () => {
   sideClickLockUntil = Date.now() + 900;
   setActiveSide(a);
-  const tid = toolForLink(a);
-  if (tid) {
-    e.preventDefault();
-    openToolPage(tid);
-    return;
-  }
   studioPinnedLink = null;
   if (a.getAttribute('href') === '#unlockBox') setTimeout(() => $('key')?.focus({ preventScroll: true }), 450);
 });
@@ -1802,6 +1785,16 @@ if ($('tourStudioBtn')) $('tourStudioBtn').onclick = () => { closeTourModal(); $
 if ($('tourModal')) $('tourModal').onclick = e => { if (e.target === $('tourModal')) closeTourModal(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tourModal') && !$('tourModal').hidden) closeTourModal(); });
 if (location.hash && location.hash.startsWith('#feat-')) openTourModal(location.hash);
+{
+  const qp = new URLSearchParams(location.search);
+  if (qp.get('mode') && $('mode')) { $('mode').value = qp.get('mode'); showMode(); }
+  if (qp.get('style') && $('style')) $('style').value = qp.get('style');
+  if (qp.get('hook') && $('hook')) $('hook').value = qp.get('hook');
+  if (qp.get('yt') && $('ytUrl')) {
+    $('ytUrl').value = qp.get('yt');
+    setTimeout(() => $('ytBtn')?.click(), 180);
+  }
+}
 
 /* ---------- dedicated interactive pages for each sidebar tool ---------- */
 const TOOL_META = {

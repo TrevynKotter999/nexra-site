@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem('nexra-theme')!=='light')document.documentElement.classList.add('dark');}catch{document.documentElement.classList.add('dark');}</script>
+<title>YouTube Clipper · Nexra.Ai</title>
+<style>
+  :root{--bg:#f7f7f4;--card:#fff;--border:#e2e2dc;--text:#111;--muted:#666;--accent:#0a0a0a;--accent-ink:#fff}
+  html.dark{--bg:#09090b;--card:#141418;--border:rgba(255,255,255,.12);--text:#f5f5f3;--muted:#a1a1aa;--accent:#fff;--accent-ink:#0a0a0a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(239,68,68,.15),transparent 62%),var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,48px);border-bottom:1px solid var(--border)}
+  .pill{padding:8px 15px;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--card)}
+  .pill.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  main{max-width:780px;margin:0 auto;padding:64px clamp(16px,5vw,32px) 80px;text-align:center}
+  .tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(239,68,68,.35);color:#ef4444;background:rgba(239,68,68,.08);margin-bottom:16px}
+  h1{font-size:clamp(2.3rem,5.5vw,3.8rem);letter-spacing:-.045em;margin:0 0 14px;line-height:1.05}
+  .lead{color:var(--muted);font-size:1.05rem;margin:0 auto 30px;max-width:560px;line-height:1.55}
+  .yt-box{display:flex;gap:10px;padding:10px;border-radius:999px;background:var(--card);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.18);margin-bottom:30px}
+  .yt-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;padding:8px 16px;outline:none}
+  .yt-box button{padding:12px 22px;border-radius:999px;border:0;background:#ef4444;color:#fff;font-weight:700;font:inherit;cursor:pointer;white-space:nowrap}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left}
+  .step{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--border)}
+  .step b{display:block;margin-bottom:4px;font-size:.95rem}
+  .step span{font-size:.84rem;color:var(--muted)}
+  @media(max-width:640px){.yt-box{flex-direction:column;border-radius:20px}.steps{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="pill" href="/">← Back to Home</a>
+  <div style="display:flex;gap:10px">
+    <a class="pill" href="/#pricing">Pricing</a>
+    <a class="pill primary" href="/#studio">Open Studio</a>
+  </div>
+</header>
+<main>
+  <span class="tag">Free · Direct Link Clipper</span>
+  <h1>YouTube Clipper</h1>
+  <p class="lead">Drop any YouTube stream, podcast, or gaming video link below. Nexra fetches the video and launches straight into highlight clipping.</p>
+  <form class="yt-box" id="ytPageForm">
+    <input id="ytLink" type="url" required placeholder="https://www.youtube.com/watch?v=...">
+    <button type="submit">Clip YouTube Video →</button>
+  </form>
+  <div class="steps">
+    <div class="step"><b>1. Paste any URL</b><span>Works with regular YouTube videos, Shorts, and livestreams.</span></div>
+    <div class="step"><b>2. Auto highlight scan</b><span>Finds the loudest reactions and best story moments.</span></div>
+    <div class="step"><b>3. Export 9:16 MP4</b><span>Save vertical clips with optional captions &amp; hooks.</span></div>
+  </div>
+</main>
+<script>
+document.getElementById('ytPageForm').onsubmit = e => {
+  e.preventDefault();
+  const u = document.getElementById('ytLink').value.trim();
+  if (u) location.href = '/?yt=' + encodeURIComponent(u) + '#studio';
+};
+</script>
+</body>
+</html>

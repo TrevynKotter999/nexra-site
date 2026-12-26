@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>try{if(localStorage.getItem('nexra-theme')!=='light')document.documentElement.classList.add('dark');}catch{document.documentElement.classList.add('dark');}</script>
+<title>Facecam Layout · Nexra.Ai</title>
+<style>
+  :root{--bg:#f7f7f4;--card:#fff;--border:#e2e2dc;--text:#111;--muted:#666;--accent:#0a0a0a;--accent-ink:#fff}
+  html.dark{--bg:#09090b;--card:#141418;--border:rgba(255,255,255,.12);--text:#f5f5f3;--muted:#a1a1aa;--accent:#fff;--accent-ink:#0a0a0a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse 70% 45% at 80% 0%,rgba(139,92,246,.16),transparent 60%),var(--bg);color:var(--text);min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,48px);border-bottom:1px solid var(--border)}
+  .pill{padding:8px 15px;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--card)}
+  .pill.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  main{max-width:960px;margin:0 auto;padding:44px clamp(16px,5vw,32px) 72px;display:grid;grid-template-columns:1fr 320px;gap:32px;align-items:center}
+  .tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(139,92,246,.4);color:#a78bfa;background:rgba(139,92,246,.1);margin-bottom:12px}
+  h1{font-size:clamp(2.1rem,4.5vw,3.3rem);letter-spacing:-.04em;margin:0 0 12px}
+  .lead{color:var(--muted);margin:0 0 24px;line-height:1.55}
+  .pos-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:24px}
+  .pos-btn{padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+  .pos-btn.active{border:2px solid #8b5cf6}
+  .canvas-box{background:var(--card);border:1px solid var(--border);border-radius:26px;padding:24px;display:grid;place-items:center}
+  .phone{width:220px;height:390px;border-radius:26px;border:4px solid #222;background:linear-gradient(180deg,#252532,#121218);position:relative;overflow:hidden;display:grid;place-items:center;color:rgba(255,255,255,.45);font-weight:800}
+  .cam{position:absolute;background:#8b5cf6;color:#fff;font-weight:800;font-size:.78rem;display:grid;place-items:center;border-radius:14px;border:2px solid #fff;transition:all .22s ease}
+  .cta{display:inline-flex;padding:13px 24px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none}
+  @media(max-width:780px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <a class="pill" href="/">← Back to Home</a>
+  <div style="display:flex;gap:10px">
+    <a class="pill" href="/#pricing">Pricing</a>
+    <a class="pill primary" href="/#studio">Open Studio</a>
+  </div>
+</header>
+<main>
+  <div>
+    <span class="tag">Pro &amp; Max · Dual-Cam Studio</span>
+    <h1>Facecam Layout</h1>
+    <p class="lead">Keep your reaction camera framed cleanly above or over your gameplay in every vertical clip.</p>
+    <div class="pos-grid" id="pos">
+      <button class="pos-btn active" data-p="top">Top Split Banner</button>
+      <button class="pos-btn" data-p="tr">Top-Right PiP</button>
+      <button class="pos-btn" data-p="tl">Top-Left PiP</button>
+      <button class="pos-btn" data-p="br">Bottom-Right PiP</button>
+    </div>
+    <a class="cta" href="/?mode=cam#studio">Use Facecam Layout in Studio →</a>
+  </div>
+  <div class="canvas-box">
+    <div class="phone">
+      GAMEPLAY
+      <div class="cam" id="cam" style="top:12px;left:12px;right:12px;height:124px">FACECAM</div>
+    </div>
+  </div>
+</main>
+<script>
+const cam = document.getElementById('cam');
+const styles = {
+  top: 'top:12px;left:12px;right:12px;height:124px;width:auto;bottom:auto',
+  tr: 'top:16px;right:14px;left:auto;bottom:auto;width:82px;height:82px',
+  tl: 'top:16px;left:14px;right:auto;bottom:auto;width:82px;height:82px',
+  br: 'bottom:16px;right:14px;left:auto;top:auto;width:82px;height:82px'
+};
+document.querySelectorAll('#pos .pos-btn').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#pos .pos-btn').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  cam.style.cssText = styles[b.dataset.p];
+});
+</script>
+</body>
+</html>
