@@ -33,10 +33,15 @@ Respond ONLY with valid JSON:
       ],
       max_tokens: 140
     });
-    const raw = String(out?.response || '');
-    const m = raw.match(/\{[\s\S]*\}/);
-    if (!m) return json({ ok: false, error: 'parse' }, 502);
-    const parsed = JSON.parse(m[0]);
+    let parsed;
+    if (out?.response && typeof out.response === 'object') {
+      parsed = out.response;
+    } else {
+      const raw = String(out?.response || '');
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (!m) return json({ ok: false, error: 'parse' }, 502);
+      parsed = JSON.parse(m[0]);
+    }
     const startIdx = Math.max(0, Math.min(sentences.length - 1, Math.floor(Number(parsed.startIdx))));
     const endIdx = Math.max(startIdx, Math.min(sentences.length - 1, Math.floor(Number(parsed.endIdx))));
     const start = Number(sentences[startIdx].start);
