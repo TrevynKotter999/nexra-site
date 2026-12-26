@@ -1047,7 +1047,7 @@ async function render(c, o, W) {
     input: openInput(), output, tracks: 'primary',
     trim: { start: c.start + offset, end: c.end + offset },
     video: {
-      codec, frameRate: 30, hardwareAcceleration: 'prefer-hardware', bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
+      codec, hardwareAcceleration: 'prefer-hardware', bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
       process: s => { drawFrame(ctx, (x, y, w, h) => s.draw(ctx, x, y, w, h), s.displayWidth, s.displayHeight, o, words, s.timestamp); return canvas; }
     },
     audio: sound ? { codec: sound, forceTranscode: true } : { discard: true }
