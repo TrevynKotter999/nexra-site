@@ -574,9 +574,13 @@ function label(ctx, text, y, size, style) {
   lines(ctx, text, W * .86).forEach((line, i) => {
     const ly = y + i * size * 1.25;
     if (style === 'box' || style === 'hook') {
-      const w = ctx.measureText(line).width + size * .7;
+      const w = ctx.measureText(line).width + size * .85, h = size * 1.32, x = (W - w) / 2, top = ly - h / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = size * .4; ctx.shadowOffsetY = size * .12;
       ctx.fillStyle = style === 'hook' ? '#fff' : '#000';
-      ctx.fillRect((W - w) / 2, ly - size * .65, w, size * 1.27);
+      if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, top, w, h, size * .32); ctx.fill(); }
+      else ctx.fillRect(x, top, w, h);
+      ctx.restore();
     } else { ctx.strokeStyle = '#000'; ctx.lineWidth = size * .22; ctx.strokeText(line, W / 2, ly); }
     ctx.fillStyle = style === 'hook' ? '#000' : style === 'pop' ? '#ffe600' : '#fff';
     ctx.fillText(line, W / 2, ly);
@@ -634,6 +638,14 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
     draw((W - sw * fit) / 2, (H - sh * fit) / 2, sw * fit, sh * fit);
   }
   ctx.filter = 'none';
+  if (o.hook || words?.length) {
+    const topG = ctx.createLinearGradient(0, 0, 0, H * .2);
+    topG.addColorStop(0, 'rgba(0,0,0,0.38)'); topG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = topG; ctx.fillRect(0, 0, W, H * .2);
+    const botG = ctx.createLinearGradient(0, H * .68, 0, H);
+    botG.addColorStop(0, 'rgba(0,0,0,0)'); botG.addColorStop(1, 'rgba(0,0,0,0.45)');
+    ctx.fillStyle = botG; ctx.fillRect(0, H * .68, W, H * .32);
+  }
   if (t >= 0 && t < 0.25) {
     ctx.fillStyle = 'rgba(0,0,0,' + (1 - t / 0.25) * 0.65 + ')';
     ctx.fillRect(0, 0, W, H);
@@ -915,6 +927,7 @@ $('quality').onchange = () => {
 $('style').onchange = () => { if (!['highlight', 'clean'].includes($('style').value) && !need(plan.styles, 'that caption style', 'Pro')) $('style').value = 'highlight'; };
 $('hook').oninput = () => { if (!plan.hook) { $('hook').value = ''; need(false, 'hook titles', 'Pro'); } };
 $('cam').onclick = e => { const r = e.target.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+$('preview').onclick = () => $('play').click();
 $('play').onclick = () => {
   if (!video.paused) return video.pause();
   const c = clips[sel];
@@ -1024,7 +1037,7 @@ async function render(c, o, W) {
     input: openInput(), output, tracks: 'primary',
     trim: { start: c.start + offset, end: c.end + offset },
     video: {
-      codec, forceTranscode: true, processedWidth: W, processedHeight: H,
+      codec, bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
       process: s => { drawFrame(ctx, (x, y, w, h) => s.draw(ctx, x, y, w, h), s.displayWidth, s.displayHeight, o, words, s.timestamp); return canvas; }
     },
     audio: sound ? { codec: sound, forceTranscode: true } : { discard: true }
@@ -1265,7 +1278,7 @@ button.dark:hover:not(:disabled),.btn.dark:hover{background:#222;border-color:#2
 .preview-head{display:flex;justify-content:space-between;align-items:center;color:#aaa;font-size:.64rem;font-weight:750;letter-spacing:.12em;padding:0 4px}
 .preview-head span{display:flex;align-items:center;gap:6px}
 .live-dot{width:7px;height:7px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 3px rgba(46,204,113,.2)}
-#preview{border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08)}
+#preview{border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.08);cursor:pointer}
 #features{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% -15%,#292929 0,#101010 52%,#080808 100%);color:#fff}
 #features:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(transparent,#000 20%,#000 80%,transparent)}
 #features>.wrap{position:relative;z-index:1}
