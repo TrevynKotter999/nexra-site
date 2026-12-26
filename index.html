@@ -338,9 +338,13 @@ const $ = id => document.getElementById(id);
 const PAYPAL_USERNAME = 'Trevynkotter'; // your paypal.me name, e.g. 'yourname' from paypal.me/yourname
 const CONTACT = 'nexraclipping.ai@gmail.com'; // where customers should message you after paying, e.g. an email address
 // ====================
+const emailHref = (addr, subj) => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+  ? 'mailto:' + addr + '?subject=' + encodeURIComponent(subj)
+  : 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(addr) + '&su=' + encodeURIComponent(subj);
 if (CONTACT) {
   const mail = document.createElement('a');
-  mail.href = 'mailto:' + CONTACT + '?subject=' + encodeURIComponent('Nexra.Ai Plan Payment');
+  mail.href = emailHref(CONTACT, 'Nexra.Ai Plan Payment');
+  if (!mail.href.startsWith('mailto:')) { mail.target = '_blank'; mail.rel = 'noopener'; }
   mail.textContent = CONTACT;
   mail.style.cssText = 'text-decoration:underline;font-weight:600';
   $('contactSpot').replaceChildren(mail);
@@ -1442,7 +1446,8 @@ const renderBubble = (el, text) => {
   for (const part of parts) {
     if (/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(part)) {
       const a = document.createElement('a');
-      a.href = 'mailto:' + part + '?subject=' + encodeURIComponent('Nexra.Ai Support');
+      a.href = emailHref(part, 'Nexra.Ai Support');
+      if (!a.href.startsWith('mailto:')) { a.target = '_blank'; a.rel = 'noopener'; }
       a.textContent = part;
       a.style.cssText = 'text-decoration:underline;font-weight:600;color:inherit';
       a.onclick = () => { try { navigator.clipboard?.writeText(part); } catch {} };
