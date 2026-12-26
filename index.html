@@ -914,10 +914,64 @@ function renderWords() {
     return i;
   }));
 }
+let faceDetector, faceCvs;
+async function getFaceDetector() {
+  if (faceDetector !== undefined) return faceDetector;
+  try {
+    const vision = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/vision_bundle.mjs');
+    const fileset = await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm');
+    faceDetector = await vision.FaceDetector.createFromOptions(fileset, {
+      baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite' },
+      runningMode: 'IMAGE',
+      minDetectionConfidence: 0.5
+    });
+    return faceDetector;
+  } catch {
+    faceDetector = null;
+    return null;
+  }
+}
+async function autoCenterFace(c) {
+  if (!c || c.autoPos !== undefined || !video.videoWidth || !video.paused) return;
+  const det = await getFaceDetector();
+  if (!det) return;
+  if (!faceCvs) {
+    faceCvs = document.createElement('canvas');
+    faceCvs.width = 320; faceCvs.height = 180;
+  }
+  const fctx = faceCvs.getContext('2d'), xs = [], savedTime = video.currentTime;
+  const dur = Math.max(1, c.end - c.start);
+  for (const frac of [0.2, 0.5, 0.8]) {
+    if (!video.paused) break;
+    video.currentTime = c.start + offset + dur * frac;
+    await new Promise(r => {
+      const done = () => { video.removeEventListener('seeked', done); r(); };
+      video.addEventListener('seeked', done, { once: true });
+      setTimeout(done, 450);
+    });
+    fctx.drawImage(video, 0, 0, 320, 180);
+    const res = det.detect(faceCvs);
+    const face = res?.detections?.[0]?.boundingBox;
+    if (face) xs.push((face.originX + face.width / 2) / 320);
+  }
+  if (video.paused) video.currentTime = savedTime;
+  if (xs.length) {
+    xs.sort((a, b) => a - b);
+    c.autoPos = Math.max(0.05, Math.min(0.95, xs[xs.length >> 1]));
+    if (c === clips[sel] && !$('pos').dataset.userMoved) $('pos').value = Math.round(c.autoPos * 100);
+  } else {
+    c.autoPos = null;
+  }
+}
+$('pos').oninput = () => { $('pos').dataset.userMoved = '1'; };
 function select(i) {
   sel = i; video.pause(); video.currentTime = clips[i].start + offset;
   if (plan.hook && clips[i].autoHook && !$('hook').dataset.userEdited) $('hook').value = clips[i].autoHook;
+  if (clips[i].autoPos !== undefined && clips[i].autoPos !== null && !$('pos').dataset.userMoved) {
+    $('pos').value = Math.round(clips[i].autoPos * 100);
+  }
   renderList(); renderWords();
+  autoCenterFace(clips[i]).catch(() => {});
 }
 document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {
   if (busy) return;
@@ -989,46 +1043,76 @@ async function refineClipsWithSpeech(targetClips) {
     const raw = await transcribeRange(winStart, winEnd, `Refining clip ${idx + 1} intro & sentences...`);
     if (!raw.length) continue;
     const abs = raw.map(t => ({ text: t.text, start: winStart + t.start, end: winStart + t.end }));
-    // Find sentence-start boundaries (after .?! or >0.65s pause)
-    const starts = [abs[0].start];
-    const ends = [];
+    // Build numbered sentences with timestamps for Llama 3.1 AI story selection
+    const sentences = [];
+    let curSent = [];
     for (let i = 0; i < abs.length; i++) {
       const cur = abs[i], next = abs[i + 1];
-      const isBreak = /[.?!]$/.test(cur.text.trim()) || (next && next.start - cur.end > 0.65);
-      if (isBreak) {
-        ends.push(cur.end);
-        if (next) starts.push(next.start);
+      curSent.push(cur);
+      const isBreak = /[.?!]$/.test(cur.text.trim()) || (next && next.start - cur.end > 0.65) || i === abs.length - 1;
+      if (isBreak && curSent.length) {
+        sentences.push({
+          i: sentences.length,
+          start: curSent[0].start,
+          end: curSent[curSent.length - 1].end,
+          text: curSent.map(w => w.text.trim()).join(' ')
+        });
+        curSent = [];
       }
     }
-    ends.push(abs[abs.length - 1].end);
-    // Snap clip start to nearest sentence start around c.start so it has a clean intro
-    let bestStart = c.start, minStartDiff = Infinity;
-    for (const s of starts) {
-      if (s >= winStart && s <= c.start + 5) {
-        const diff = Math.abs(s - c.start);
-        if (diff < minStartDiff) { minStartDiff = diff; bestStart = s; }
-      }
+
+    let aiPicked = false;
+    if (sentences.length >= 2) {
+      try {
+        status(`AI analyzing story & hook for clip ${idx + 1}...`, 0.92);
+        const aiRes = await fetch('/api/ai-clip', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ sentences, targetLen: +$('len').value || 45 })
+        });
+        const ai = await aiRes.json().catch(() => null);
+        if (aiRes.ok && ai?.ok) {
+          c.start = Math.max(0, ai.start);
+          c.end = Math.min(total, Math.max(c.start + 5, ai.end));
+          if (ai.score) c.hype = ai.score;
+          if (ai.hook) c.autoHook = ai.hook;
+          aiPicked = true;
+        }
+      } catch {}
     }
-    // Snap clip end to nearest sentence end around c.end (at least 15s long if possible)
-    let bestEnd = c.end, minEndDiff = Infinity;
-    for (const e of ends) {
-      if (e >= bestStart + 12 && e <= winEnd) {
-        const diff = Math.abs(e - c.end);
-        if (diff < minEndDiff) { minEndDiff = diff; bestEnd = e; }
+
+    if (!aiPicked) {
+      const starts = sentences.map(s => s.start);
+      const ends = sentences.map(s => s.end);
+      let bestStart = c.start, minStartDiff = Infinity;
+      for (const s of starts) {
+        if (s >= winStart && s <= c.start + 5) {
+          const diff = Math.abs(s - c.start);
+          if (diff < minStartDiff) { minStartDiff = diff; bestStart = s; }
+        }
       }
+      let bestEnd = c.end, minEndDiff = Infinity;
+      for (const e of ends) {
+        if (e >= bestStart + 12 && e <= winEnd) {
+          const diff = Math.abs(e - c.end);
+          if (diff < minEndDiff) { minEndDiff = diff; bestEnd = e; }
+        }
+      }
+      c.start = Math.max(0, bestStart);
+      c.end = Math.min(total, Math.max(c.start + 5, bestEnd));
     }
-    c.start = Math.max(0, bestStart);
-    c.end = Math.min(total, Math.max(c.start + 5, bestEnd));
     const clipped = abs.filter(t => t.end > c.start && t.start < c.end).map(t => ({
       text: t.text,
       start: Math.max(0, t.start - c.start),
       end: Math.max(0, t.end - c.start)
     }));
     c.words = group(clipped);
-    // Build a short opening hook title from the first sentence
-    const introWords = clipped.slice(0, 7).map(t => t.text.trim()).join(' ').replace(/[.?!,]+$/, '');
-    if (introWords.length >= 6) c.autoHook = introWords.slice(0, 44) + (introWords.length > 44 ? '...' : '');
+    if (!c.autoHook) {
+      const introWords = clipped.slice(0, 7).map(t => t.text.trim()).join(' ').replace(/[.?!,]+$/, '');
+      if (introWords.length >= 6) c.autoHook = introWords.slice(0, 44) + (introWords.length > 44 ? '...' : '');
+    }
   }
+  clips.sort((a, b) => b.hype - a.hype);
 }
 async function captionClip(c) {
   const tokens = await transcribeRange(c.start, c.end, 'Writing captions...');
