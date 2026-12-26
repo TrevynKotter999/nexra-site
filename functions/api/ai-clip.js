@@ -47,7 +47,7 @@ Respond ONLY with valid JSON:
     const score = Math.max(1, Math.min(100, Math.round(Number(parsed.score) || 75)));
     const hook = String(parsed.hook || '').replace(/^["']|["']$/g, '').trim().slice(0, 52);
     return json({ ok: true, start, end, score, hook });
-  } catch {
-    return json({ ok: false, error: 'ai-busy' }, 503);
+  } catch (err) {
+    return json({ ok: false, error: 'ai-busy', detail: err?.message || String(err) }, 503);
   }
 }
