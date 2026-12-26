@@ -78,7 +78,14 @@ export async function onRequestGet({ request, env }) {
   const user = await env.PLANS_KV.get('user:' + email, 'json');
   if (!user) return json({ loggedIn: false });
   const active = await getActivePlanForEmail(env, email);
-  return json({ loggedIn: true, email: user.email, name: user.name || '', activePlan: active });
+  return json({
+    loggedIn: true,
+    email: user.email,
+    firstName: user.firstName || '',
+    lastName: user.lastName || '',
+    name: user.name || '',
+    activePlan: active
+  });
 }
 
 export async function onRequestPost({ request, env }) {
@@ -90,23 +97,42 @@ export async function onRequestPost({ request, env }) {
     return json({ ok: true, loggedIn: false }, 200, { 'Set-Cookie': clearSessionCookie() });
   }
 
+  if (body.action === 'update-name') {
+    const sessionEmail = await readSessionEmail(request, env.LICENSE_SECRET);
+    if (!sessionEmail) return json({ error: 'Log in first.' }, 401);
+    const firstName = String(body.firstName || '').trim().slice(0, 40);
+    const lastName = String(body.lastName || '').trim().slice(0, 40);
+    if (!firstName || !lastName) return json({ error: 'Enter both your first and last name.' }, 400);
+    const user = await env.PLANS_KV.get('user:' + sessionEmail, 'json');
+    if (!user) return json({ error: 'Account not found.' }, 404);
+    user.firstName = firstName;
+    user.lastName = lastName;
+    user.name = `${firstName} ${lastName}`;
+    await env.PLANS_KV.put('user:' + sessionEmail, JSON.stringify(user));
+    const active = await getActivePlanForEmail(env, sessionEmail);
+    return json({ ok: true, loggedIn: true, email: user.email, firstName, lastName, name: user.name, activePlan: active });
+  }
+
   const email = String(body.email || '').trim().toLowerCase();
   const password = String(body.password || '');
   if (!EMAIL_RE.test(email)) return json({ error: 'Enter a valid email address.' }, 400);
   if (password.length < 6) return json({ error: 'Password must be at least 6 characters.' }, 400);
 
   if (body.action === 'signup') {
+    const firstName = String(body.firstName || '').trim().slice(0, 40);
+    const lastName = String(body.lastName || '').trim().slice(0, 40);
+    if (!firstName || !lastName) return json({ error: 'Enter your first and last name.' }, 400);
     const existing = await env.PLANS_KV.get('user:' + email, 'json');
     if (existing) return json({ error: 'An account with that email already exists. Log in instead.' }, 409);
     const saltBytes = new Uint8Array(16);
     crypto.getRandomValues(saltBytes);
     const salt = toHex(saltBytes);
     const hash = await hashPassword(password, salt);
-    const name = String(body.name || '').trim().slice(0, 80);
-    await env.PLANS_KV.put('user:' + email, JSON.stringify({ email, name, salt, hash, createdAt: Date.now() }));
+    const name = `${firstName} ${lastName}`;
+    await env.PLANS_KV.put('user:' + email, JSON.stringify({ email, firstName, lastName, name, salt, hash, createdAt: Date.now() }));
     const active = await getActivePlanForEmail(env, email);
     return json(
-      { ok: true, loggedIn: true, email, name, activePlan: active },
+      { ok: true, loggedIn: true, email, firstName, lastName, name, activePlan: active },
       200,
       { 'Set-Cookie': await makeSessionCookie(email, env.LICENSE_SECRET) }
     );
@@ -117,9 +143,17 @@ export async function onRequestPost({ request, env }) {
     if (!user) return json({ error: 'Wrong email or password.' }, 401);
     const hash = await hashPassword(password, user.salt);
     if (hash !== user.hash) return json({ error: 'Wrong email or password.' }, 401);
+    const firstName = String(body.firstName || '').trim().slice(0, 40);
+    const lastName = String(body.lastName || '').trim().slice(0, 40);
+    if (firstName && lastName && (!user.firstName || !user.lastName)) {
+      user.firstName = firstName;
+      user.lastName = lastName;
+      user.name = `${firstName} ${lastName}`;
+      await env.PLANS_KV.put('user:' + email, JSON.stringify(user));
+    }
     const active = await getActivePlanForEmail(env, email);
     return json(
-      { ok: true, loggedIn: true, email: user.email, name: user.name || '', activePlan: active },
+      { ok: true, loggedIn: true, email: user.email, firstName: user.firstName || '', lastName: user.lastName || '', name: user.name || '', activePlan: active },
       200,
       { 'Set-Cookie': await makeSessionCookie(user.email, env.LICENSE_SECRET) }
     );

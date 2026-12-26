@@ -273,8 +273,12 @@ header a{text-decoration:none;font-weight:500}
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you (be sure to check your spam or junk folder &mdash; it will most likely end up there).</p></div>
 <div id="accountBox" class="card" style="margin-top:18px;scroll-margin-top:90px">
 <strong>Account</strong>
-<p class="dim" id="acctSub" style="margin:4px 0 12px">Sign in or create a Nexra account with your email and password.</p>
+<p class="dim" id="acctSub" style="margin:4px 0 12px">Sign in or create a Nexra account with your name, email, and password.</p>
 <div id="acctLoggedOut">
+<div class="row" style="margin-bottom:10px">
+<input type="text" id="acctFirst" placeholder="First name" autocomplete="given-name" style="max-width:200px">
+<input type="text" id="acctLast" placeholder="Last name" autocomplete="family-name" style="max-width:200px">
+</div>
 <div class="row">
 <input type="email" id="acctEmail" placeholder="Email address" autocomplete="email" style="max-width:260px">
 <input type="password" id="acctPw" placeholder="Password (6+ characters)" autocomplete="current-password" style="max-width:240px">
@@ -286,6 +290,11 @@ header a{text-decoration:none;font-weight:500}
 <div class="row" style="justify-content:space-between">
 <span id="acctWho" style="font-weight:600"></span>
 <button id="btnLogout" type="button">Log out</button>
+</div>
+<div class="row" style="margin-top:10px">
+<input type="text" id="editFirst" placeholder="First name" style="max-width:170px">
+<input type="text" id="editLast" placeholder="Last name" style="max-width:170px">
+<button id="btnSaveName" type="button">Save name</button>
 </div>
 </div>
 <p class="dim" id="acctMsg" role="status" style="margin-bottom:0"></p>
@@ -1035,8 +1044,11 @@ function renderAccount(data) {
   $('acctLoggedOut').hidden = loggedIn;
   $('acctLoggedIn').hidden = !loggedIn;
   if (loggedIn) {
-    $('acctWho').textContent = 'Signed in as ' + data.email;
-    $('acctPill').textContent = data.email.split('@')[0];
+    const fullName = [data.firstName, data.lastName].filter(Boolean).join(' ') || data.name || '';
+    $('acctWho').textContent = fullName ? 'Signed in as ' + fullName + ' (' + data.email + ')' : 'Signed in as ' + data.email;
+    $('acctPill').textContent = fullName || data.email.split('@')[0];
+    $('editFirst').value = data.firstName || '';
+    $('editLast').value = data.lastName || '';
     if (data.activePlan?.key && data.activePlan?.plan && PLANS[data.activePlan.plan]) {
       store.set('nexra-key', data.activePlan.key);
       setPlan(data.activePlan.plan);
@@ -1047,6 +1059,8 @@ function renderAccount(data) {
 }
 async function submitAuth(action) {
   const email = $('acctEmail').value.trim(), password = $('acctPw').value;
+  const firstName = $('acctFirst').value.trim(), lastName = $('acctLast').value.trim();
+  if (action === 'signup' && (!firstName || !lastName)) { $('acctMsg').textContent = 'Enter your first and last name.'; return; }
   if (!email || !password) { $('acctMsg').textContent = 'Enter your email and password.'; return; }
   $('btnLogin').disabled = $('btnSignup').disabled = true;
   $('acctMsg').textContent = action === 'signup' ? 'Creating account...' : 'Logging in...';
@@ -1054,7 +1068,7 @@ async function submitAuth(action) {
     const r = await fetch('/api/auth', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action, email, password })
+      body: JSON.stringify({ action, email, password, firstName, lastName })
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(d.error || 'Could not sign in.');
@@ -1069,6 +1083,26 @@ async function submitAuth(action) {
 }
 $('btnLogin').onclick = () => submitAuth('login');
 $('btnSignup').onclick = () => submitAuth('signup');
+$('btnSaveName').onclick = async () => {
+  const firstName = $('editFirst').value.trim(), lastName = $('editLast').value.trim();
+  if (!firstName || !lastName) { $('acctMsg').textContent = 'Enter both your first and last name.'; return; }
+  $('btnSaveName').disabled = true;
+  try {
+    const r = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'update-name', firstName, lastName })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not save name.');
+    renderAccount(d);
+    $('acctMsg').textContent = 'Name updated.';
+  } catch (e) {
+    $('acctMsg').textContent = e.message || 'Could not save name.';
+  } finally {
+    $('btnSaveName').disabled = false;
+  }
+};
 $('btnLogout').onclick = async () => {
   await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }).catch(() => {});
   renderAccount({ loggedIn: false });
