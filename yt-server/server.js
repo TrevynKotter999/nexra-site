@@ -60,6 +60,8 @@ function runYtDlp(videoUrl, outTemplate, onProgress, maxRes = 720) {
       '--no-playlist',
       '--no-warnings',
       '--newline',
+      '--concurrent-fragments', '4',
+      '--socket-timeout', '15',
       '--max-filesize', MAX_FILESIZE,
       '-f', fmt,
       '--merge-output-format', 'mp4',

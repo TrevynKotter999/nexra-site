@@ -152,7 +152,7 @@ header a{text-decoration:none;font-weight:500}
 <label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Upload an MP4, MOV, MKV, WebM, or TS recording directly from your device.</span></label>
 </div>
 <div class="row" style="margin-top:14px">
-<label>Clip length <select id="len"><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="180">3 min</option><option value="600">10 min (Max)</option></select></label>
+<label>Clip length <select id="len"><option value="20">20 sec</option><option value="30" selected>30 sec</option><option value="45">45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min (Base)</option><option value="180">3 min (Pro)</option><option value="300">5 min (Max)</option></select></label>
 <button class="dark" id="find" disabled>Find my clips</button>
 </div>
 <div id="status" role="status" hidden style="margin-top:14px"><strong id="msg"></strong> <a href="#pricing" id="upsell" hidden>View pricing</a><progress id="bar" max="1" value="0"></progress></div>
@@ -265,9 +265,9 @@ header a{text-decoration:none;font-weight:500}
 <p class="dim">Start free, then choose the clip limits and tools that fit how you post.</p>
 <div class="grid">
 <div class="card plan"><p class="plan-kicker">EXPLORE THE EDITOR</p><h3>Free</h3><div class="price">$0 <small>/month</small></div><ul><li>3 saved clips a month</li><li>Recordings up to 1 hour</li><li>3 clips found per scan</li><li>Clips up to 60 sec</li><li>Enhanced 720p with watermark</li><li>Try auto captions on 1 clip</li></ul><a class="btn" href="#studio">Start free</a></div>
-<div class="card plan"><p class="plan-kicker">FOR REGULAR UPLOADS</p><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>10 saved clips a month</li><li>Recordings up to 3 hours</li><li>6 clips found per scan</li><li>Clips up to 60 sec</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark manual-pay" data-pay="base" data-period="month" data-amt="10.99">Pay $10.99 with PayPal</button><div class="pp-slot" data-plan="base" data-period="month" hidden></div><button class="manual-pay" data-pay="base" data-period="year" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="base" data-period="year" style="margin-top:8px" hidden></div></div>
-<div class="card plan best"><p class="plan-kicker">FOR YOUR NEXT GROWTH STAGE</p><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>30 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark manual-pay" data-pay="pro" data-period="month" data-amt="20.99">Pay $20.99 with PayPal</button><div class="pp-slot" data-plan="pro" data-period="month" hidden></div><button class="manual-pay" data-pay="pro" data-period="year" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="pro" data-period="year" style="margin-top:8px" hidden></div></div>
-<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>No clip length limit</li><li>Up to 1440p export quality</li><li>Everything in Pro</li></ul><button class="dark manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan"><p class="plan-kicker">FOR REGULAR UPLOADS</p><h3>Base</h3><div class="price">$10.99 <small>/month</small></div><div class="note">or $121.88 a year. Save $10 versus paying monthly.</div><ul><li>15 saved clips a month</li><li>Recordings up to 3 hours</li><li>8 clips found per scan</li><li>Clips up to 2 min</li><li>1080p, no watermark</li><li>Auto captions with word highlight</li></ul><button class="dark manual-pay" data-pay="base" data-period="month" data-amt="10.99">Pay $10.99 with PayPal</button><div class="pp-slot" data-plan="base" data-period="month" hidden></div><button class="manual-pay" data-pay="base" data-period="year" data-amt="121.88" style="margin-top:8px">Pay $121.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="base" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan best"><p class="plan-kicker">FOR YOUR NEXT GROWTH STAGE</p><h3>Pro</h3><div class="price">$20.99 <small>/month</small></div><div class="note">or $241.88 a year. Save $10 versus paying monthly.</div><ul><li>45 saved clips a month</li><li>Recordings up to 8 hours</li><li>20 clips found per scan</li><li>Clips up to 3 min</li><li>All caption styles</li><li>Facecam layout and hook titles</li><li>Save all at once</li></ul><button class="dark manual-pay" data-pay="pro" data-period="month" data-amt="20.99">Pay $20.99 with PayPal</button><div class="pp-slot" data-plan="pro" data-period="month" hidden></div><button class="manual-pay" data-pay="pro" data-period="year" data-amt="241.88" style="margin-top:8px">Pay $241.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="pro" data-period="year" style="margin-top:8px" hidden></div></div>
+<div class="card plan"><p class="plan-kicker">HIGH-VOLUME CLIPPING</p><h3>Max</h3><div class="price">$29.99 <small>/month</small></div><div class="note">or $349.88 a year. Save $10 versus paying monthly.</div><ul><li>Unlimited saved clips</li><li>No recording length limit</li><li>Every moment found</li><li>Clips up to 5 min</li><li>Up to 1440p export quality</li><li>Everything in Pro</li></ul><button class="dark manual-pay" data-pay="max" data-period="month" data-amt="29.99">Pay $29.99 with PayPal</button><div class="pp-slot" data-plan="max" data-period="month" hidden></div><button class="manual-pay" data-pay="max" data-period="year" data-amt="349.88" style="margin-top:8px">Pay $349.88 with PayPal (1 year)</button><div class="pp-slot" data-plan="max" data-period="year" style="margin-top:8px" hidden></div></div>
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you (be sure to check your spam or junk folder &mdash; it will most likely end up there).</p></div>
@@ -317,9 +317,9 @@ const CONTACT = 'nexraclipping.ai@gmail.com'; // where customers should message 
 if (CONTACT) $('contactSpot').textContent = CONTACT;
 const PLANS = {
   free: { name: 'Free', saves: 3, hours: 1, found: 3, len: 60, res: 720, mark: true },
-  base: { name: 'Base', saves: 10, hours: 3, found: 6, len: 120, res: 1080, captions: true },
-  pro: { name: 'Pro', saves: 30, hours: 8, found: 20, len: 300, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true },
-  max: { name: 'Max', saves: Infinity, hours: Infinity, found: Infinity, len: Infinity, res: 1440, captions: true, styles: true, cam: true, hook: true, batch: true }
+  base: { name: 'Base', saves: 15, hours: 3, found: 8, len: 120, res: 1080, captions: true },
+  pro: { name: 'Pro', saves: 45, hours: 8, found: 20, len: 180, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true },
+  max: { name: 'Max', saves: Infinity, hours: Infinity, found: Infinity, len: 300, res: 1440, captions: true, styles: true, cam: true, hook: true, batch: true }
 };
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let planId = 'free', plan = PLANS.free;
@@ -609,7 +609,7 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
   const punch = introZoom * wordPunch;
   const enhanceFilter = o.enhance ? 'contrast(1.07) saturate(1.10) brightness(1.02)' : 'none';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   const cover = Math.max(W / sw, H / sh), cw = sw * cover, ch = sh * cover;
   ctx.filter = enhanceFilter;
   if (o.mode === 'fill') draw((W - cw * punch) / 2 + (W - cw * punch) * (o.pos - 0.5), (H - ch * punch) / 2, cw * punch, ch * punch);
@@ -668,8 +668,10 @@ async function audioTrack() {
   if (!await track.canDecode()) throw new Error('Your browser cannot read this audio. Try Chrome or Edge, or an MP4 file.');
   return { input, track };
 }
+let monoBuf = new Float32Array(0);
 function mono(sample) {
-  const data = new Float32Array(sample.numberOfFrames);
+  if (monoBuf.length < sample.numberOfFrames) monoBuf = new Float32Array(sample.numberOfFrames);
+  const data = monoBuf.subarray(0, sample.numberOfFrames);
   sample.copyTo(data, { planeIndex: 0, format: 'f32-planar' });
   return data;
 }
@@ -759,7 +761,7 @@ async function downloadYouTubeVideo(rawUrl, id) {
   }
 
   while (true) {
-    await new Promise(r => setTimeout(r, 1200));
+    await new Promise(r => setTimeout(r, 600));
     const jobRes = await fetch(`${ytServer}/api/yt-job/${encodeURIComponent(started.jobId)}`, { cache: 'no-store' });
     const job = await jobRes.json().catch(() => null);
     if (!jobRes.ok || !job) throw new Error(job?.error || 'Lost connection to YouTube downloader.');
