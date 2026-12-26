@@ -81,7 +81,7 @@ header a{text-decoration:none;font-weight:500}
 #planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
 @media(max-width:620px){header nav.row{display:none}#activeSection{max-width:95px;font-size:.72rem;padding:4px 9px}#acctPill{padding:3px 10px;font-size:.76rem}#settingsBtn{padding:5px 10px;font-size:.76rem}}
 </style>
-<header><div class="wrap"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Clip length</span><select id="setLen"><option value="20">20 sec</option><option value="30">30 sec</option><option value="45" selected>45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div><div class="set-row"><span>Layout</span><select id="setMode"><option value="fill">Zoom to fill</option><option value="blur">Blurred bg</option><option value="cam">Facecam</option></select></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" type="button" role="switch" aria-checked="true">On</button></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
 <style>
 #side{position:fixed;left:14px;top:84px;width:190px;max-height:calc(100vh - 110px);overflow:auto;z-index:4;border:1px solid #e6e6e6;border-radius:16px;padding:10px;background:#fff}
 #side strong{display:block;padding:4px 10px 8px}
@@ -1296,22 +1296,17 @@ function applyTheme(dark) {
   $('themeToggle').classList.toggle('dark', dark);
   store.set('nexra-theme', dark ? 'dark' : 'light');
 }
-applyTheme(store.get('nexra-theme') === 'dark');
+applyTheme(store.get('nexra-theme') !== 'light');
 $('themeToggle').onclick = () => applyTheme(!document.documentElement.classList.contains('dark'));
 $('settingsBtn').onclick = e => {
   e.stopPropagation();
   const open = $('settingsMenu').hidden;
   $('settingsMenu').hidden = !open;
   $('settingsBtn').setAttribute('aria-expanded', open);
-  if (open) { $('setLen').value = $('len').value; $('setMode').value = $('mode').value; }
 };
 $('settingsMenu').onclick = e => e.stopPropagation();
 document.addEventListener('click', () => { if (!$('settingsMenu').hidden) { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); } });
 document.querySelectorAll('#settingsMenu .set-links a').forEach(a => a.onclick = () => { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); });
-if (store.get('nexra-len') && $('len').querySelector(`option[value="${store.get('nexra-len')}"]`)) $('len').value = store.get('nexra-len');
-$('setLen').onchange = () => { $('len').value = $('setLen').value; store.set('nexra-len', $('len').value); };
-$('len').onchange = () => { $('setLen').value = $('len').value; store.set('nexra-len', $('len').value); };
-$('setMode').onchange = () => { $('mode').value = $('setMode').value; $('mode').onchange(); };
 
 /* ---------- user accounts ---------- */
 function renderAccount(data) {
