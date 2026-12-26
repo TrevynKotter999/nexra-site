@@ -32,7 +32,7 @@ function doPost(e) {
     const amounts = {
       Base: { month: '$10.99', year: '$121.88' },
       Pro: { month: '$20.99', year: '$241.88' },
-      Max: { month: '$29.99', year: '$349.88' }
+      Max: { month: '$39.99', year: '$439.88' }
     };
     const amount = amounts[planName][period];
     const ownerSubject = 'NEXRA ORDER CONFIRMED | ' + planName + ' | ' + period;

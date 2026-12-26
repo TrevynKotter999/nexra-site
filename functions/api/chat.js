@@ -11,7 +11,7 @@ PLANS (monthly):
 Free $0: 3 saved clips a month, recordings up to 1 hour, 3 clips found per scan, clips up to 60 sec, enhanced 720p with watermark, auto captions on 1 clip one time only.
 Base $10.99 a month, or $121.88 a year (saves $10): 15 clips a month, up to 3 hours, 8 found, up to 2 min, 1080p, no watermark, auto captions.
 Pro $20.99 a month, or $241.88 a year (saves $10): 30 clips, up to 8 hours, 20 found, up to 3 min, AI story & hook clips, all caption styles, facecam layout, hook titles, save all.
-Max $29.99 a month, or $349.88 a year (saves $10): 300 saved clips a month (10x more than Pro), no recording length limit (your computer's power still applies), every moment found, clips up to 5 min, up to 1440p export quality, AI story & hook clips, everything in Pro.
+Max $39.99 a month, or $439.88 a year (saves $40): 300 saved clips a month (10x more than Pro), no recording length limit (your computer's power still applies), every moment found, clips up to 5 min, up to 1440p export quality, AI story & hook clips (top 6 per scan), AI face auto-centering, everything in Pro.
 AFTER PAYING: Payments are checked by hand, not automatic. Pay through PayPal, then email nexraclipping.ai@gmail.com with the email you paid with. They send back a code; enter it under Pricing to unlock the plan, or use "Find my plan" with that same email once it's set up. The code turns off automatically after the period paid for (one month or one year), and the plan must be paid for again to continue.`;
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });

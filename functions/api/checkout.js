@@ -1,7 +1,7 @@
 const PLANS = {
   base: { name: 'Base', month: '10.99', year: '121.88' },
   pro: { name: 'Pro', month: '20.99', year: '241.88' },
-  max: { name: 'Max', month: '29.99', year: '349.88' }
+  max: { name: 'Max', month: '39.99', year: '439.88' }
 };
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 const ready = env => !!(env.PAYPAL_CLIENT_ID && env.PAYPAL_CLIENT_SECRET && ['sandbox', 'live'].includes(env.PAYPAL_MODE) && env.LICENSE_SECRET && env.PLANS_KV && env.GMAIL_SCRIPT_URL && env.GMAIL_SCRIPT_SECRET);
