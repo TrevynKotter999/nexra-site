@@ -1429,10 +1429,26 @@ const BACKUP = [
   [/upload|private|privacy|data/i, 'Your video is processed in your browser and is not uploaded.'],
   [/how|work|start|use|clip/i, 'Drop your recording into the Studio, press "Find my clips", pick one, adjust it and press "Save clip".']
 ];
+const renderBubble = (el, text) => {
+  el.replaceChildren();
+  const parts = String(text).split(/(nexraclipping\.ai@gmail\.com)/gi);
+  for (const part of parts) {
+    if (/^nexraclipping\.ai@gmail\.com$/i.test(part)) {
+      const a = document.createElement('a');
+      a.href = 'mailto:nexraclipping.ai@gmail.com?subject=' + encodeURIComponent('Nexra.Ai Support');
+      a.textContent = part;
+      a.style.cssText = 'text-decoration:underline;font-weight:600;color:inherit';
+      el.append(a);
+    } else if (part) {
+      el.append(document.createTextNode(part));
+    }
+  }
+};
 const add = (text, mine) => {
   const d = document.createElement('div');
-  if (mine) d.className = 'me';
-  d.textContent = text; $('log').append(d); $('log').scrollTop = $('log').scrollHeight;
+  if (mine) { d.className = 'me'; d.textContent = text; }
+  else renderBubble(d, text);
+  $('log').append(d); $('log').scrollTop = $('log').scrollHeight;
   return d;
 };
 let waiting = false;
@@ -1446,7 +1462,7 @@ async function ask(text) {
     if (r.ok) reply = (await r.json()).reply;
   } catch {}
   reply ||= BACKUP.find(([re]) => re.test(text))?.[1] || 'I am not sure about that. If you still have a problem, email nexraclipping.ai@gmail.com for support.';
-  bubble.textContent = reply; history.push({ role: 'assistant', content: reply });
+  renderBubble(bubble, reply); history.push({ role: 'assistant', content: reply });
   $('log').scrollTop = $('log').scrollHeight; waiting = false;
 }
 const toggle = open => { $('chat').hidden = !open; $('chatBtn').setAttribute('aria-expanded', open); if (open) $('q').focus(); };
