@@ -66,13 +66,22 @@ header .wrap{display:flex;gap:20px;align-items:center;min-height:64px}
 .logo{display:flex;align-items:center;margin-right:auto}
 .logo img{display:block;width:118px;height:36px;object-fit:contain}
 header a{text-decoration:none;font-weight:500}
+.settings-wrap{position:relative;flex-shrink:0}
+#settingsBtn{padding:6px 13px;font-size:.82rem;font-weight:600;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+#settingsMenu{position:absolute;left:0;top:calc(100% + 10px);width:268px;padding:14px;border-radius:16px;background:#fff;border:1px solid #e2e2dd;box-shadow:0 18px 44px rgba(0,0,0,.14);z-index:30}
+.set-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #f0f0ec;font-size:.86rem}
+.set-row:last-child{border-bottom:0;padding-bottom:0}
+.set-row select{padding:5px 8px;font-size:.8rem;border-radius:8px;max-width:130px}
+.set-links{display:flex;gap:8px;padding-top:10px}
+.set-links a{flex:1;text-align:center;font-size:.78rem;padding:6px 8px;border:1px solid #e2e2dd;border-radius:9px}
+#themeToggle{padding:5px 12px;border-radius:999px;font-size:.78rem;font-weight:700;min-width:58px}
 #activeSection{padding:5px 12px;border-radius:999px;background:#f2f2ef;border:1px solid #e1e1dc;color:#111;font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 #acctPill{border:1px solid #d9d9d5;border-radius:99px;padding:4px 12px;font-size:.82rem;font-weight:600;white-space:nowrap;background:#fff}
 #acctPill:hover{border-color:#0a0a0a}
 #planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
-@media(max-width:620px){header nav.row{display:none}#activeSection{max-width:110px;font-size:.72rem;padding:4px 9px}#acctPill{padding:3px 10px;font-size:.76rem}}
+@media(max-width:620px){header nav.row{display:none}#activeSection{max-width:95px;font-size:.72rem;padding:4px 9px}#acctPill{padding:3px 10px;font-size:.76rem}#settingsBtn{padding:5px 10px;font-size:.76rem}}
 </style>
-<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Clip length</span><select id="setLen"><option value="20">20 sec</option><option value="30">30 sec</option><option value="45" selected>45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div><div class="set-row"><span>Layout</span><select id="setMode"><option value="fill">Zoom to fill</option><option value="blur">Blurred bg</option><option value="cam">Facecam</option></select></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
 <style>
 #side{position:fixed;left:14px;top:84px;width:190px;max-height:calc(100vh - 110px);overflow:auto;z-index:4;border:1px solid #e6e6e6;border-radius:16px;padding:10px;background:#fff}
 #side strong{display:block;padding:4px 10px 8px}
@@ -1279,6 +1288,31 @@ $('all').onclick = () => { if (need(plan.batch, 'Save all', 'Pro')) exportClips(
 
 /* ---------- start ---------- */
 setPlan('free');
+/* ---------- website settings & dark/light mode ---------- */
+function applyTheme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  $('themeToggle').setAttribute('aria-checked', dark);
+  $('themeToggle').textContent = dark ? 'On' : 'Off';
+  $('themeToggle').classList.toggle('dark', dark);
+  store.set('nexra-theme', dark ? 'dark' : 'light');
+}
+applyTheme(store.get('nexra-theme') === 'dark');
+$('themeToggle').onclick = () => applyTheme(!document.documentElement.classList.contains('dark'));
+$('settingsBtn').onclick = e => {
+  e.stopPropagation();
+  const open = $('settingsMenu').hidden;
+  $('settingsMenu').hidden = !open;
+  $('settingsBtn').setAttribute('aria-expanded', open);
+  if (open) { $('setLen').value = $('len').value; $('setMode').value = $('mode').value; }
+};
+$('settingsMenu').onclick = e => e.stopPropagation();
+document.addEventListener('click', () => { if (!$('settingsMenu').hidden) { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); } });
+document.querySelectorAll('#settingsMenu .set-links a').forEach(a => a.onclick = () => { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); });
+if (store.get('nexra-len') && $('len').querySelector(`option[value="${store.get('nexra-len')}"]`)) $('len').value = store.get('nexra-len');
+$('setLen').onchange = () => { $('len').value = $('setLen').value; store.set('nexra-len', $('len').value); };
+$('len').onchange = () => { $('setLen').value = $('len').value; store.set('nexra-len', $('len').value); };
+$('setMode').onchange = () => { $('mode').value = $('setMode').value; $('mode').onchange(); };
+
 /* ---------- user accounts ---------- */
 function renderAccount(data) {
   const loggedIn = Boolean(data?.loggedIn && data?.email);
@@ -1697,6 +1731,46 @@ header{border-bottom-color:rgba(0,0,0,.07)}
 #pricing .plan.best{box-shadow:0 32px 68px rgba(0,0,0,.26),inset 0 1px 0 rgba(255,255,255,.14)}
 #chatBtn{border:1px solid rgba(255,255,255,.18);padding:11px 18px;font-size:.88rem;letter-spacing:-.01em}
 @media(max-width:780px){.studio-inputs{grid-template-columns:1fr}#features .grid{grid-template-columns:1fr}#features .card,#features .card:nth-child(1),#features .card:nth-child(4){grid-column:auto}.tourItem{padding:22px!important;border-radius:20px}}
+</style>
+<style id="dark-mode-theme">
+html.dark{color-scheme:dark}
+html.dark body{background:#090909!important;background-image:radial-gradient(ellipse at 50% 3%,rgba(255,255,255,.045),transparent 35%),linear-gradient(180deg,#090909 0,#0d0d0d 42%,#090909 100%)!important;color:#f5f5f3}
+html.dark header{background:rgba(14,14,14,.88)!important;border-bottom-color:rgba(255,255,255,.1)!important}
+html.dark header .logo img{filter:invert(1)}
+html.dark header nav.row a:hover,html.dark header nav.row a:focus-visible{background:#fff;color:#0a0a0a}
+html.dark .dim{color:#a4a49e}
+html.dark .card,html.dark #studio>.card,html.dark #studio .studio-inputs>.card,html.dark #editor,html.dark .tourItem,html.dark #status,html.dark #edStatus,html.dark #chat,html.dark #settingsMenu{background:#141414!important;border-color:rgba(255,255,255,.13)!important;color:#f5f5f3;box-shadow:0 16px 42px rgba(0,0,0,.45)}
+html.dark #editor .ed-card{background:#1c1c1c!important;border-color:rgba(255,255,255,.1)!important}
+html.dark #editor .ed-actions,html.dark .set-row{border-color:rgba(255,255,255,.1)}
+html.dark #drop{background:linear-gradient(180deg,#171717,#111)!important;border-color:rgba(255,255,255,.24)!important;box-shadow:none!important}
+html.dark #drop:hover,html.dark #drop.over{border-color:#fff!important}
+html.dark button,html.dark select,html.dark input[type=text],html.dark input[type=email],html.dark input[type=password],html.dark .btn,html.dark #acctPill,html.dark #activeSection,html.dark .set-links a{background:#1d1d1d;border-color:#353535;color:#f5f5f3}
+html.dark button:hover:not(:disabled),html.dark .btn:hover,html.dark #acctPill:hover{border-color:#fff}
+html.dark input[type=text]:focus,html.dark input[type=email]:focus,html.dark input[type=password]:focus,html.dark select:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+html.dark button.dark,html.dark .btn.dark,html.dark #planTag,html.dark .hero h1 span,html.dark #editor .clips button[aria-pressed=true],html.dark #chat header{background:#fff!important;border-color:#fff!important;color:#0a0a0a!important}
+html.dark button.dark:hover:not(:disabled),html.dark .btn.dark:hover{background:#e6e6e6!important;border-color:#e6e6e6!important}
+html.dark .hero-kicker{background:rgba(24,24,24,.92);border-color:rgba(255,255,255,.14);color:#ddd}
+html.dark .kicker-dot,html.dark .hero-proof b{color:#fff}
+html.dark .kicker-dot{background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+html.dark .hero:after{background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px)}
+html.dark .demo-window{background:rgba(20,20,20,.96);border-color:rgba(255,255,255,.14)}
+html.dark .demo-toolbar,html.dark .demo-wave,html.dark .demo-clip,html.dark .tourViz,html.dark .vizWave,html.dark .vizCrop,html.dark .vizCam,html.dark .vizGrid{background:#181818!important;border-color:rgba(255,255,255,.12)!important;color:#f5f5f3}
+html.dark .demo-heading,html.dark .demo-private{color:#d8d8d4}
+html.dark .demo-private i,html.dark .demo-wave i.peak,html.dark .tourViz .hi,html.dark .demo-check{background:#fff;color:#0a0a0a}
+html.dark #pricing .plan:not(.best){background:linear-gradient(155deg,#171717,#101010)!important;color:#f5f5f3!important;border-color:rgba(255,255,255,.14)!important}
+html.dark #pricing .plan:not(.best) h3,html.dark #pricing .plan:not(.best) .price,html.dark #pricing .plan:not(.best) ul li:before{color:#fff!important}
+html.dark #pricing .plan:not(.best) ul li{border-color:rgba(255,255,255,.1)!important;color:#ddd!important}
+html.dark #pricing .plan:not(.best) .price small,html.dark #pricing .plan:not(.best) .note,html.dark #pricing .plan:not(.best) .plan-kicker{color:#aaa!important}
+html.dark #pricing .plan:not(.best)>button+button{background:transparent!important;color:#fff!important;border-color:rgba(255,255,255,.35)!important}
+html.dark #pricing .plan.best{background:linear-gradient(155deg,#ffffff,#ededeb)!important;color:#0a0a0a!important;border-color:#fff!important}
+html.dark #pricing .plan.best:before{background:#0a0a0a!important;color:#fff!important}
+html.dark #pricing .plan.best h3,html.dark #pricing .plan.best .price,html.dark #pricing .plan.best ul li:before{color:#0a0a0a!important}
+html.dark #pricing .plan.best .plan-kicker,html.dark #pricing .plan.best .price small,html.dark #pricing .plan.best .note{color:#555!important}
+html.dark #pricing .plan.best ul li{border-color:rgba(0,0,0,.1)!important;color:#222!important}
+html.dark #pricing .plan.best button.dark{background:#0a0a0a!important;border-color:#0a0a0a!important;color:#fff!important}
+html.dark #pricing .plan.best>button+button{background:transparent!important;color:#0a0a0a!important;border-color:rgba(0,0,0,.35)!important}
+html.dark #pricing>.card[style*="margin-top:18px"]{background:#141414!important}
+html.dark footer{border-top-color:rgba(255,255,255,.1)!important}
 </style>
 <script>
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
