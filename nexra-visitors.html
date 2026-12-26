@@ -49,6 +49,10 @@ button{background:#fff;color:#0a0a0a;border-color:#fff;font-weight:700;cursor:po
 <div class="dim">Views today</div>
 <div class="big" id="todayViews" style="margin-top:10px">0</div>
 </div>
+<div class="card" style="margin:0">
+<div class="dim">Last 7 days</div>
+<div class="big" id="weekViews" style="margin-top:10px">0</div>
+</div>
 </div>
 
 <div class="card">
@@ -81,6 +85,7 @@ async function refresh() {
     $('dash').hidden = false;
     $('liveCount').textContent = d.liveCount;
     $('todayViews').textContent = d.days?.[0]?.views ?? 0;
+    $('weekViews').textContent = (d.days || []).reduce((sum, day) => sum + (day.views || 0), 0);
 
     if (!d.live.length) {
       $('liveList').textContent = 'No visitors right now.';

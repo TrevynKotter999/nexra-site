@@ -1,6 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /nexra-admin
+Disallow: /nexra-visitors
 Disallow: /api/
 
 Sitemap: https://nexraclips.pages.dev/sitemap.xml
