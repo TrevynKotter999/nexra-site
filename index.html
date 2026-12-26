@@ -118,10 +118,27 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 #activeSection{padding:5px 12px;border-radius:999px;background:#f2f2ef;border:1px solid #e1e1dc;color:#111;font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
 #acctPill{border:1px solid #d9d9d5;border-radius:99px;padding:4px 12px;font-size:.82rem;font-weight:600;white-space:nowrap;background:#fff}
 #acctPill:hover{border-color:#0a0a0a}
-#planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
+.plan-wrap{position:relative;flex-shrink:0}
+#planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap;cursor:pointer}
+#planMenu{position:absolute;right:0;top:calc(100% + 10px);width:320px;max-width:calc(100vw - 24px);padding:14px;border-radius:16px;background:#fff;border:1px solid #e2e2dd;box-shadow:0 18px 44px rgba(0,0,0,.16);z-index:35;text-align:left}
+.plan-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:4px}
+.plan-head strong{font-size:.98rem}
+.plan-price{font-size:.84rem;font-weight:700}
+.plan-meta{font-size:.78rem;color:#666;line-height:1.45;padding-bottom:10px;border-bottom:1px solid #f0f0ec;margin-bottom:10px}
+.plan-upgrade{padding:10px 12px;border-radius:12px;background:#f4f4ef;border:1px solid #e2e2dc;margin-bottom:10px}
+.plan-upgrade-tag{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:#0a0a0a;color:#fff;margin-bottom:5px}
+.plan-upgrade p{margin:0 0 8px;font-size:.78rem;color:#444;line-height:1.4}
+.plan-upgrade button{width:100%;padding:7px 10px;border-radius:9px;font-size:.8rem;font-weight:700;background:#0a0a0a;color:#fff;border:1px solid #0a0a0a;cursor:pointer}
+.plan-list-title{font-size:.68rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px;text-transform:uppercase}
+.plan-opt{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border-radius:10px;border:1px solid transparent;background:transparent;font:inherit;font-size:.81rem;text-align:left;cursor:pointer;margin-bottom:3px}
+.plan-opt:last-child{margin-bottom:0}
+.plan-opt:hover{background:#f5f5f1;border-color:#e2e2dc}
+.plan-opt.cur{background:#f2f2ed;border-color:#d5d5ce;font-weight:700}
+.plan-opt-right{display:flex;align-items:center;gap:6px;flex-shrink:0;font-size:.76rem;color:#666}
+.plan-pill{font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:#0a0a0a;color:#fff}
 @media(max-width:620px){header nav.row,#activeSection{display:none!important}header .wrap{gap:5px;padding:0 10px;min-height:56px}.logo img{width:68px;height:22px}#acctPill{padding:4px 8px;font-size:.71rem;max-width:80px;overflow:hidden;text-overflow:ellipsis}#planTag{padding:3px 8px;font-size:.71rem}#settingsBtn,#projectsBtn{padding:4px 8px;font-size:.71rem}}
 </style>
-<header><div class="wrap"><div class="top-left-tools"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" class="set-pill" type="button" role="switch" aria-checked="true">On</button></div><div class="set-row"><span>Accent color</span><select id="accentSelect" aria-label="Accent color"><option value="default">Default</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="emerald">Emerald</option><option value="amber">Amber</option></select></div><div class="set-row"><span>Show sidebar</span><button id="sidebarToggle" class="set-pill" type="button" role="switch" aria-checked="true">On</button></div><div class="set-row"><span>Compact layout</span><button id="compactToggle" class="set-pill" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Reduce animations</span><button id="motionToggle" class="set-pill" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Start page</span><select id="startPageSelect" aria-label="Start page"><option value="home">Home</option><option value="studio">Studio</option><option value="projects">My projects</option></select></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div><button id="resetSettingsBtn" class="set-reset" type="button">Reset defaults</button></div></div><div class="projects-wrap"><button id="projectsBtn" type="button" aria-expanded="false">My projects</button></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><div class="top-left-tools"><div class="settings-wrap"><button id="settingsBtn" type="button" aria-expanded="false">Settings</button><div id="settingsMenu" hidden><div style="font-size:.7rem;font-weight:800;letter-spacing:.1em;color:#777;margin-bottom:6px">WEBSITE SETTINGS</div><div class="set-row"><span>Dark mode</span><button id="themeToggle" class="set-pill" type="button" role="switch" aria-checked="true">On</button></div><div class="set-row"><span>Accent color</span><select id="accentSelect" aria-label="Accent color"><option value="default">Default</option><option value="blue">Blue</option><option value="purple">Purple</option><option value="emerald">Emerald</option><option value="amber">Amber</option></select></div><div class="set-row"><span>Show sidebar</span><button id="sidebarToggle" class="set-pill" type="button" role="switch" aria-checked="true">On</button></div><div class="set-row"><span>Compact layout</span><button id="compactToggle" class="set-pill" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Reduce animations</span><button id="motionToggle" class="set-pill" type="button" role="switch" aria-checked="false">Off</button></div><div class="set-row"><span>Start page</span><select id="startPageSelect" aria-label="Start page"><option value="home">Home</option><option value="studio">Studio</option><option value="projects">My projects</option></select></div><div class="set-links"><a href="#accountBox">Account</a><a href="#unlockBox">Enter code</a></div><button id="resetSettingsBtn" class="set-reset" type="button">Reset defaults</button></div></div><div class="projects-wrap"><button id="projectsBtn" type="button" aria-expanded="false">My projects</button></div></div><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><div class="plan-wrap"><button id="planTag" type="button" aria-expanded="false">Free plan</button><div id="planMenu" hidden></div></div></div></header>
 <div id="projectsPage" role="dialog" aria-modal="true" aria-labelledby="projectsPageTitle" hidden>
   <div class="proj-shell">
     <div class="proj-topbar">
@@ -425,11 +442,12 @@ if (CONTACT) {
   $('contactSpot').replaceChildren(mail);
 }
 const PLANS = {
-  free: { name: 'Free', saves: 3, hours: 1, found: 3, len: 60, res: 720, mark: true },
-  base: { name: 'Base', saves: 15, hours: 3, found: 8, len: 120, res: 1080, captions: true },
-  pro: { name: 'Pro', saves: 30, hours: 8, found: 20, len: 180, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true, aiStory: 3 },
-  max: { name: 'Max', saves: 300, hours: Infinity, found: Infinity, len: 300, res: 1440, captions: true, styles: true, cam: true, hook: true, batch: true, aiStory: 6 }
+  free: { name: 'Free', price: 0, saves: 3, hours: 1, found: 3, len: 60, res: 720, mark: true },
+  base: { name: 'Base', price: 10.99, saves: 15, hours: 3, found: 8, len: 120, res: 1080, captions: true },
+  pro: { name: 'Pro', price: 20.99, saves: 30, hours: 8, found: 20, len: 180, res: 1080, captions: true, styles: true, cam: true, hook: true, batch: true, aiStory: 3 },
+  max: { name: 'Max', price: 39.99, saves: 300, hours: Infinity, found: Infinity, len: 300, res: 1440, captions: true, styles: true, cam: true, hook: true, batch: true, aiStory: 6 }
 };
+let planExpiresAt = null;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
 let planId = 'free', plan = PLANS.free;
 let MB, whisper, file, clips = [], sel = 0, offset = 0, total = 0, levels = [], busy = false;
@@ -485,9 +503,86 @@ function showUsage() {
     ? left + ' of 300 clips left this month on Max (10x more than Pro).'
     : left + ' of ' + plan.saves + ' clips left this month on the ' + plan.name + ' plan.';
 }
+function nextResetDate() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + 1, 1).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+}
+function renderPlanMenu() {
+  const menu = $('planMenu');
+  if (!menu) return;
+  const left = Math.max(0, plan.saves - used());
+  const priceStr = plan.price ? ('$' + plan.price.toFixed(2) + '/mo') : '$0/mo';
+  const resetStr = 'Clips reset ' + nextResetDate();
+  const endStr = planId === 'free'
+    ? 'Free forever'
+    : (planExpiresAt ? 'Plan ends ' + new Date(planExpiresAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'Billed monthly');
+  const rec = planId === 'base'
+    ? { id: 'pro', name: 'Pro', price: '$20.99/mo', copy: 'Unlock AI story clips, facecam layout, hook titles & 30 clips/mo.' }
+    : planId === 'pro'
+      ? { id: 'max', name: 'Max', price: '$39.99/mo', copy: 'Get 300 clips/mo (10x Pro), 1440p export & AI face auto-centering.' }
+      : null;
+
+  const head = document.createElement('div'); head.className = 'plan-head';
+  const hName = document.createElement('strong'); hName.textContent = plan.name + ' plan';
+  const hPrice = document.createElement('span'); hPrice.className = 'plan-price'; hPrice.textContent = priceStr;
+  head.append(hName, hPrice);
+
+  const meta = document.createElement('div'); meta.className = 'plan-meta';
+  meta.textContent = left + ' of ' + plan.saves + ' clips left · ' + resetStr + ' · ' + endStr;
+
+  const nodes = [head, meta];
+  if (rec) {
+    const up = document.createElement('div'); up.className = 'plan-upgrade';
+    const tag = document.createElement('span'); tag.className = 'plan-upgrade-tag'; tag.textContent = 'Upgrade recommended';
+    const p = document.createElement('p'); p.textContent = rec.name + ' (' + rec.price + ') — ' + rec.copy;
+    const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Upgrade to ' + rec.name + ' →';
+    btn.onclick = () => { closePlanMenu(); $('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    up.append(tag, p, btn);
+    nodes.push(up);
+  }
+
+  const listTitle = document.createElement('div'); listTitle.className = 'plan-list-title'; listTitle.textContent = 'All plans';
+  nodes.push(listTitle);
+
+  for (const [id, p] of Object.entries(PLANS)) {
+    const row = document.createElement('button'); row.type = 'button';
+    row.className = 'plan-opt' + (id === planId ? ' cur' : '');
+    const leftSide = document.createElement('span');
+    leftSide.textContent = p.name + ' · ' + p.saves + ' clips/mo';
+    const rightSide = document.createElement('span'); rightSide.className = 'plan-opt-right';
+    const pr = document.createElement('span'); pr.textContent = p.price ? ('$' + p.price.toFixed(2) + '/mo') : 'Free';
+    rightSide.append(pr);
+    if (id === planId) {
+      const cur = document.createElement('span'); cur.className = 'plan-pill'; cur.textContent = 'Current';
+      rightSide.append(cur);
+    } else if (rec && rec.id === id) {
+      const rp = document.createElement('span'); rp.className = 'plan-pill'; rp.textContent = 'Recommended';
+      rightSide.append(rp);
+    }
+    row.append(leftSide, rightSide);
+    row.onclick = () => { closePlanMenu(); $('pricing')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    nodes.push(row);
+  }
+  menu.replaceChildren(...nodes);
+}
+function closePlanMenu() {
+  if (!$('planMenu') || $('planMenu').hidden) return;
+  $('planMenu').hidden = true;
+  $('planTag').setAttribute('aria-expanded', 'false');
+}
+$('planTag').onclick = e => {
+  e.stopPropagation();
+  $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false');
+  const open = $('planMenu').hidden;
+  if (open) renderPlanMenu();
+  $('planMenu').hidden = !open;
+  $('planTag').setAttribute('aria-expanded', open);
+};
+$('planMenu').onclick = e => e.stopPropagation();
 function setPlan(id) {
   planId = id; plan = PLANS[id];
   $('planTag').textContent = plan.name + ' plan';
+  renderPlanMenu();
   $('quality').value = plan.res;
   if (!plan.cam && $('mode').value === 'cam') { $('mode').value = 'fill'; showMode(); }
   if (!plan.styles && !['highlight', 'clean'].includes($('style').value)) $('style').value = 'highlight';
@@ -1598,7 +1693,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tourMod
 if (location.hash && location.hash.startsWith('#feat-')) openTourModal(location.hash);
 document.addEventListener('click', () => {
   if (!$('settingsMenu').hidden) { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); }
+  closePlanMenu();
 });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePlanMenu(); });
 document.querySelectorAll('#settingsMenu .set-links a').forEach(a => a.onclick = () => { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); });
 
 /* ---------- user accounts ---------- */
@@ -1613,6 +1710,7 @@ function renderAccount(data) {
     $('editFirst').value = data.firstName || '';
     $('editLast').value = data.lastName || '';
     if (data.activePlan?.key && data.activePlan?.plan && PLANS[data.activePlan.plan]) {
+      planExpiresAt = data.activePlan.expiresAt || null;
       store.set('nexra-key', data.activePlan.key);
       setPlan(data.activePlan.plan);
     }
@@ -2083,7 +2181,15 @@ html.dark header{background:rgba(14,14,14,.88)!important;border-bottom-color:rgb
 html.dark header .logo img{filter:invert(1)}
 html.dark header nav.row a:hover,html.dark header nav.row a:focus-visible{background:#fff;color:#0a0a0a}
 html.dark .dim{color:#a4a49e}
-html.dark .card,html.dark #studio>.card,html.dark #studio .studio-inputs>.card,html.dark #editor,html.dark .tourItem,html.dark #status,html.dark #edStatus,html.dark #chat,html.dark #settingsMenu{background:#141414!important;border-color:rgba(255,255,255,.13)!important;color:#f5f5f3;box-shadow:0 16px 42px rgba(0,0,0,.45)}
+html.dark .card,html.dark #studio>.card,html.dark #studio .studio-inputs>.card,html.dark #editor,html.dark .tourItem,html.dark #status,html.dark #edStatus,html.dark #chat,html.dark #settingsMenu,html.dark #planMenu{background:#141414!important;border-color:rgba(255,255,255,.13)!important;color:#f5f5f3;box-shadow:0 16px 42px rgba(0,0,0,.45)}
+html.dark .plan-meta{color:#a1a1aa;border-color:rgba(255,255,255,.1)}
+html.dark .plan-upgrade{background:#1b1b20;border-color:rgba(255,255,255,.12)}
+html.dark .plan-upgrade p{color:#d4d4d8}
+html.dark .plan-upgrade-tag,html.dark .plan-upgrade button,html.dark .plan-pill{background:#fff!important;border-color:#fff!important;color:#0a0a0a!important}
+html.dark .plan-opt{background:transparent!important;color:#f5f5f3}
+html.dark .plan-opt:hover{background:#1f1f24!important;border-color:rgba(255,255,255,.14)!important}
+html.dark .plan-opt.cur{background:#242429!important;border-color:rgba(255,255,255,.22)!important}
+html.dark .plan-opt-right{color:#a1a1aa}
 html.dark #projectsPage,html.dark #tourModal{background:rgba(9,9,11,.94)!important;color:#f5f5f3}
 html.dark .proj-topbar,html.dark .proj-card-foot,html.dark .tour-topbar{border-color:rgba(255,255,255,.1)}
 html.dark .proj-count,html.dark .proj-badge{background:#1d1d22;border-color:rgba(255,255,255,.12);color:#e4e4e7}
