@@ -104,6 +104,7 @@ header a{text-decoration:none;font-weight:500}
 <a href="#accountBox" id="sideAccount">Account login<small>Sign in or sign up</small></a>
 <a href="#unlockBox" id="sideLogin">Enter code<small>License key &amp; lookup</small></a>
 <a href="#chat" id="sideAsk">Ask a question</a>
+<button id="sideArrow" type="button" aria-label="Scroll features right">&#8250;</button>
 </nav>
 
 <style>
@@ -448,6 +449,17 @@ sideLinks.forEach(a => a.onclick = e => {
     if (a.getAttribute('href') === '#unlockBox') setTimeout(() => $('key')?.focus({ preventScroll: true }), 450);
   }
 });
+const sideEl = $('side'), sideArrow = $('sideArrow');
+function syncSideArrow() {
+  if (!sideArrow || !sideEl) return;
+  sideArrow.classList.toggle('end', sideEl.scrollLeft + sideEl.clientWidth >= sideEl.scrollWidth - 8);
+}
+if (sideArrow && sideEl) {
+  sideArrow.onclick = () => sideEl.scrollBy({ left: 170, behavior: 'smooth' });
+  sideEl.addEventListener('scroll', syncSideArrow, { passive: true });
+  window.addEventListener('resize', syncSideArrow, { passive: true });
+  syncSideArrow();
+}
 if ('IntersectionObserver' in window) {
   const targetMap = new Map();
   for (const a of sideLinks) {
@@ -1696,13 +1708,16 @@ header .logo img{width:128px;height:40px;object-fit:contain}
 #side a:hover small,#side a:focus-visible small,#side a.active small{color:#666}
 #side a.active{box-shadow:0 4px 14px rgba(255,255,255,.16)}
 #side #sideAsk{margin-top:8px;padding-top:10px;border-top:1px solid #292929;border-radius:0 0 9px 9px}
+#sideArrow{display:none}
 @media(max-width:1100px){
- #side{padding:8px 10px;background:linear-gradient(110deg,#111,#080808);border-radius:15px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ #side{padding:8px 10px;background:linear-gradient(110deg,#111,#080808);border-radius:15px;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:center}
  #side::-webkit-scrollbar{display:none}
  #side>p{display:none}
  #side a{display:block;flex:0 0 auto;padding:8px 12px;border-radius:999px;font-size:.8rem}
  #side a:before{display:none}
  #side #sideAsk{margin:0;padding:8px 12px;border:1px solid #363636;border-radius:999px}
+ #sideArrow{position:sticky;right:-2px;flex:0 0 30px;width:30px;height:30px;padding:0;border-radius:999px;background:rgba(255,255,255,.94);color:#111;border:1px solid rgba(255,255,255,.35);box-shadow:-12px 0 18px 4px rgba(10,10,10,.9);font-size:1.15rem;line-height:1;font-weight:700;display:grid;place-items:center;cursor:pointer;transition:opacity .2s ease}
+ #sideArrow.end{opacity:0;pointer-events:none}
 }
 </style>
 <style id="modern-refinements">
