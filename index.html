@@ -617,36 +617,45 @@ function highlight(ctx, chunk, t) {
     }
   });
 }
+let blurCvs, blurCtx;
 function drawFrame(ctx, draw, sw, sh, o, words, t) {
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const index = words ? words.findIndex(w => t >= w.start && t < w.end) : -1, word = words?.[index];
   // Steady, natural framing with a gentle 1.02x -> 1.00x settle (no jittery zoom cuts)
   const punch = t >= 0 && t < 2.0 ? 1 + 0.02 * Math.pow(1 - t / 2.0, 2) : 1;
-  const enhanceFilter = o.enhance ? 'contrast(1.07) saturate(1.10) brightness(1.02)' : 'none';
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   const cover = Math.max(W / sw, H / sh), cw = sw * cover, ch = sh * cover;
-  ctx.filter = enhanceFilter;
   if (o.mode === 'fill') draw((W - cw * punch) / 2 + (W - cw * punch) * (o.pos - 0.5), (H - ch * punch) / 2, cw * punch, ch * punch);
   else if (o.mode === 'cam') {
     const top = H * .36;
     region(ctx, draw, sw, sh, 0, 0, W, top, ...camBox(sw, sh, o.cam));
     region(ctx, draw, sw, sh, 0, top, W, H - top, 0, 0, sw, sh);
   } else {
-    ctx.filter = 'blur(' + W / 40 + 'px) brightness(0.55)';
-    draw((W - cw) / 2, (H - ch) / 2, cw, ch);
-    ctx.filter = enhanceFilter;
+    // Fast GPU downscale-upscale blur (avoids slow CPU ctx.filter blur on every frame)
+    if (!blurCvs) {
+      blurCvs = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(36, 64) : Object.assign(document.createElement('canvas'), { width: 36, height: 64 });
+      blurCtx = blurCvs.getContext('2d');
+    }
+    const sCover = Math.max(36 / sw, 64 / sh), scw = sw * sCover, sch = sh * sCover;
+    draw((36 - scw) / 2, (64 - sch) / 2, scw, sch);
+    blurCtx.drawImage(ctx.canvas, 0, 0, 36, 64, 0, 0, 36, 64);
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+    ctx.drawImage(blurCvs, 0, 0, 36, 64, 0, 0, W, H);
+    ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(0, 0, W, H);
     const fit = Math.min(W / sw, H / sh);
     draw((W - sw * fit) / 2, (H - sh * fit) / 2, sw * fit, sh * fit);
   }
-  ctx.filter = 'none';
   if (o.hook || words?.length) {
-    const topG = ctx.createLinearGradient(0, 0, 0, H * .2);
-    topG.addColorStop(0, 'rgba(0,0,0,0.38)'); topG.addColorStop(1, 'rgba(0,0,0,0)');
-    ctx.fillStyle = topG; ctx.fillRect(0, 0, W, H * .2);
-    const botG = ctx.createLinearGradient(0, H * .68, 0, H);
-    botG.addColorStop(0, 'rgba(0,0,0,0)'); botG.addColorStop(1, 'rgba(0,0,0,0.45)');
-    ctx.fillStyle = botG; ctx.fillRect(0, H * .68, W, H * .32);
+    if (!ctx._scrimW || ctx._scrimW !== W) {
+      ctx._scrimW = W;
+      ctx._topG = ctx.createLinearGradient(0, 0, 0, H * .2);
+      ctx._topG.addColorStop(0, 'rgba(0,0,0,0.38)'); ctx._topG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx._botG = ctx.createLinearGradient(0, H * .68, 0, H);
+      ctx._botG.addColorStop(0, 'rgba(0,0,0,0)'); ctx._botG.addColorStop(1, 'rgba(0,0,0,0.45)');
+    }
+    ctx.fillStyle = ctx._topG; ctx.fillRect(0, 0, W, H * .2);
+    ctx.fillStyle = ctx._botG; ctx.fillRect(0, H * .68, W, H * .32);
   }
   if (t >= 0 && t < 0.25) {
     ctx.fillStyle = 'rgba(0,0,0,' + (1 - t / 0.25) * 0.65 + ')';
@@ -1038,13 +1047,14 @@ async function render(c, o, W) {
     input: openInput(), output, tracks: 'primary',
     trim: { start: c.start + offset, end: c.end + offset },
     video: {
-      codec, bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
+      codec, frameRate: 30, hardwareAcceleration: 'prefer-hardware', bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
       process: s => { drawFrame(ctx, (x, y, w, h) => s.draw(ctx, x, y, w, h), s.displayWidth, s.displayHeight, o, words, s.timestamp); return canvas; }
     },
     audio: sound ? { codec: sound, forceTranscode: true } : { discard: true }
   });
   if (!conversion.isValid || !conversion.utilizedTracks.some(t => t.type === 'video')) throw new Error('Your browser cannot convert this video. Try Chrome or Edge, or an MP4 file.');
-  conversion.onProgress = p => status('Making your clip...', p);
+  let lastUi = 0;
+  conversion.onProgress = p => { const now = performance.now(); if (now - lastUi > 180 || p >= 0.99) { lastUi = now; status('Making your clip...', p); } };
   await conversion.execute();
   return new Blob([output.target.buffer], { type: 'video/mp4' });
 }
