@@ -279,6 +279,11 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 </div></section>
 
 <style>
+#tourModal{position:fixed;inset:0;z-index:60;overflow-y:auto;padding:clamp(18px,4vw,40px) clamp(16px,5vw,48px);background:rgba(247,247,244,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .26s cubic-bezier(.16,1,.3,1),transform .26s cubic-bezier(.16,1,.3,1)}
+#tourModal.open{opacity:1;transform:none;pointer-events:auto}
+.tour-shell{max-width:980px;margin:0 auto}
+.tour-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;padding-bottom:20px;margin-bottom:24px;border-bottom:1px solid #e6e6e0}
+.tour-topbar h2{margin:0;font-size:clamp(24px,3.6vw,32px);letter-spacing:-.035em}
 .tourItem{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;padding:44px 0;border-top:1px solid #eee}
 .tourItem:first-of-type{border-top:0}
 .tourItem.rev .tourViz{order:2}
@@ -303,7 +308,19 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .vizGrid .g{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 .vizGrid .g div{width:74px;height:74px;background:#dcdcdc;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;color:#2ecc71;font-weight:800}
 </style>
-<section id="tour" class="wrap">
+<div id="tourModal" role="dialog" aria-modal="true" aria-labelledby="tourModalTitle" hidden>
+<div class="tour-shell">
+<div class="tour-topbar">
+  <div>
+    <h2 id="tourModalTitle">What Nexra.Ai can do</h2>
+    <p class="dim" style="margin:4px 0 0;font-size:.9rem">Click any feature in the sidebar to jump straight to it.</p>
+  </div>
+  <div class="proj-actions">
+    <button id="tourStudioBtn" class="proj-new-btn" type="button">Try in Studio &rarr;</button>
+    <button id="closeTourBtn" class="proj-close-btn" type="button">Close</button>
+  </div>
+</div>
+<section id="tour">
 <div class="tourItem" id="feat-highlights">
 <div><h3>Finds the best moments on its own</h3><p class="dim">Nexra.Ai scans your whole recording's loudness and points out where the energy jumps &mdash; big plays, reactions, laughs &mdash; so you're not scrubbing through hours of footage looking for the good parts.</p></div>
 <div class="tourViz vizWave"><div class="bars"><span style="height:30%"></span><span style="height:45%"></span><span class="hi" style="height:95%"></span><span style="height:35%"></span><span style="height:55%"></span><span class="hi" style="height:100%"></span><span style="height:40%"></span><span style="height:25%"></span></div></div>
@@ -329,6 +346,8 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 <div><h3>Save every clip in one click</h3><small class="dim" style="display:block;margin-top:4px;font-weight:600">Pro and Max</small><p class="dim">Once Nexra.Ai finds your highlights, export all of them at once instead of saving them one at a time.</p></div>
 </div>
 </section>
+</div>
+</div>
 
 <style>
 .plan{display:flex;flex-direction:column}
@@ -1548,6 +1567,35 @@ else if (!location.hash) {
   if (sp === 'projects') openProjectsPage();
   else if (sp === 'studio' && $('studio')) setTimeout(() => $('studio').scrollIntoView({ behavior: 'auto', block: 'start' }), 40);
 }
+function openTourModal(targetId) {
+  const modal = $('tourModal');
+  if (!modal) return;
+  modal.hidden = false;
+  requestAnimationFrame(() => {
+    modal.classList.add('open');
+    const el = targetId && document.querySelector(targetId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  document.body.style.overflow = 'hidden';
+}
+function closeTourModal() {
+  const modal = $('tourModal');
+  if (!modal || modal.hidden) return;
+  modal.classList.remove('open');
+  document.body.style.overflow = '';
+  setTimeout(() => { if (!modal.classList.contains('open')) modal.hidden = true; }, 260);
+}
+document.querySelectorAll('#side a[href^="#feat-"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    openTourModal(a.getAttribute('href'));
+  });
+});
+if ($('closeTourBtn')) $('closeTourBtn').onclick = () => closeTourModal();
+if ($('tourStudioBtn')) $('tourStudioBtn').onclick = () => { closeTourModal(); $('studio')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+if ($('tourModal')) $('tourModal').onclick = e => { if (e.target === $('tourModal')) closeTourModal(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tourModal') && !$('tourModal').hidden) closeTourModal(); });
+if (location.hash && location.hash.startsWith('#feat-')) openTourModal(location.hash);
 document.addEventListener('click', () => {
   if (!$('settingsMenu').hidden) { $('settingsMenu').hidden = true; $('settingsBtn').setAttribute('aria-expanded', 'false'); }
 });
@@ -2036,8 +2084,8 @@ html.dark header .logo img{filter:invert(1)}
 html.dark header nav.row a:hover,html.dark header nav.row a:focus-visible{background:#fff;color:#0a0a0a}
 html.dark .dim{color:#a4a49e}
 html.dark .card,html.dark #studio>.card,html.dark #studio .studio-inputs>.card,html.dark #editor,html.dark .tourItem,html.dark #status,html.dark #edStatus,html.dark #chat,html.dark #settingsMenu{background:#141414!important;border-color:rgba(255,255,255,.13)!important;color:#f5f5f3;box-shadow:0 16px 42px rgba(0,0,0,.45)}
-html.dark #projectsPage{background:rgba(9,9,11,.94)!important;color:#f5f5f3}
-html.dark .proj-topbar,html.dark .proj-card-foot{border-color:rgba(255,255,255,.1)}
+html.dark #projectsPage,html.dark #tourModal{background:rgba(9,9,11,.94)!important;color:#f5f5f3}
+html.dark .proj-topbar,html.dark .proj-card-foot,html.dark .tour-topbar{border-color:rgba(255,255,255,.1)}
 html.dark .proj-count,html.dark .proj-badge{background:#1d1d22;border-color:rgba(255,255,255,.12);color:#e4e4e7}
 html.dark .proj-new-btn,html.dark .proj-empty-icon{background:#fff!important;border-color:#fff!important;color:#0a0a0a!important}
 html.dark .proj-close-btn,html.dark .proj-open{background:#18181c;border-color:rgba(255,255,255,.16);color:#f5f5f3}
@@ -2094,7 +2142,7 @@ html[data-accent] a:focus-visible,html[data-accent] button:focus-visible,html[da
 </style>
 <script>
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-  const els = document.querySelectorAll('.tourItem, #features .card');
+  const els = document.querySelectorAll('#features .card');
   els.forEach(el => { el.style.opacity = '0'; el.style.transform = 'translateY(14px)'; el.style.transition = 'opacity .5s cubic-bezier(.2,.7,.2,1), transform .5s cubic-bezier(.2,.7,.2,1)'; });
   const io = new IntersectionObserver(entries => {
     for (const e of entries) if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'none'; io.unobserve(e.target); }
