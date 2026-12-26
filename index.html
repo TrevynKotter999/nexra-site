@@ -1445,7 +1445,7 @@ async function ask(text) {
     const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) });
     if (r.ok) reply = (await r.json()).reply;
   } catch {}
-  reply ||= BACKUP.find(([re]) => re.test(text))?.[1] || 'I can only answer basic questions right now. Try asking about plans, captions, facecam or how it works.';
+  reply ||= BACKUP.find(([re]) => re.test(text))?.[1] || 'I am not sure about that. If you still have a problem, email nexraclipping.ai@gmail.com for support.';
   bubble.textContent = reply; history.push({ role: 'assistant', content: reply });
   $('log').scrollTop = $('log').scrollHeight; waiting = false;
 }
