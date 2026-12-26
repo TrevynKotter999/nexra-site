@@ -168,8 +168,11 @@ header a{text-decoration:none;font-weight:500}
 </div>
 <div class="group ed-card">
 <div class="ed-kicker">FRAMING &amp; QUALITY</div>
-<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Blurred background</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">Enhanced 720p</option><option value="1080" id="qOpt">1080p (Base)</option><option value="1440" id="q1440Opt">1440p (Max)</option></select></label></div>
-<label id="posWrap" style="display:block;margin-top:10px">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
+<div class="row"><label>Layout <select id="mode"><option value="fill">Zoom to fill</option><option value="blur">Fit to screen (blur)</option><option value="cam" id="camOpt">Facecam on top (Pro)</option></select></label><label>Quality <select id="quality"><option value="720">Enhanced 720p</option><option value="1080" id="qOpt">1080p (Base)</option><option value="1440" id="q1440Opt">1440p (Max)</option></select></label></div>
+<div id="posWrap" style="margin-top:10px">
+<label style="display:block">Move crop left or right<input type="range" id="pos" min="0" max="100" value="50"></label>
+<label style="display:block;margin-top:8px">Zoom<input type="range" id="zoom" min="55" max="125" value="100"></label>
+</div>
 <div id="camWrap" hidden style="margin-top:10px"><p class="dim">Click your facecam in the picture below.</p><canvas id="cam" width="480" height="270"></canvas><label>Facecam box size<input type="range" id="camSize" min="10" max="60" value="28"></label></div>
 </div>
 <div class="group ed-card">
@@ -553,7 +556,7 @@ $('findPlan').onclick = async () => {
 
 /* ---------- drawing: preview and export share this ---------- */
 function options() {
-  return { mode: $('mode').value, pos: $('pos').value / 100, cam: { ...cam, size: $('camSize').value / 100 }, hook: $('hook').value.trim(), style: $('style').value, mark: !!plan.mark, enhance: true };
+  return { mode: $('mode').value, pos: $('pos').value / 100, zoom: ($('zoom')?.value || 100) / 100, cam: { ...cam, size: $('camSize').value / 100 }, hook: $('hook').value.trim(), style: $('style').value, mark: !!plan.mark, enhance: true };
 }
 function region(ctx, draw, sw, sh, dx, dy, dw, dh, rx, ry, rw, rh) {
   // Show the part of the source (rx, ry, rw, rh) inside the box (dx, dy, dw, dh), covering it.
@@ -626,8 +629,23 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   const cover = Math.max(W / sw, H / sh), cw = sw * cover, ch = sh * cover;
-  if (o.mode === 'fill') draw((W - cw) * o.pos, (H - ch) / 2, cw, ch);
-  else if (o.mode === 'cam') {
+  if (o.mode === 'fill') {
+    const z = o.zoom || 1, zw = cw * z, zh = ch * z;
+    if (z < 1) {
+      if (!blurCvs) {
+        blurCvs = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(36, 64) : Object.assign(document.createElement('canvas'), { width: 36, height: 64 });
+        blurCtx = blurCvs.getContext('2d');
+      }
+      const sCover = Math.max(36 / sw, 64 / sh), scw = sw * sCover, sch = sh * sCover;
+      draw((36 - scw) / 2, (64 - sch) / 2, scw, sch);
+      blurCtx.drawImage(ctx.canvas, 0, 0, 36, 64, 0, 0, 36, 64);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      ctx.drawImage(blurCvs, 0, 0, 36, 64, 0, 0, W, H);
+      ctx.fillStyle = 'rgba(0,0,0,0.42)'; ctx.fillRect(0, 0, W, H);
+    }
+    const dx = zw >= W ? (W - zw) * o.pos : (W - zw) / 2;
+    draw(dx, (H - zh) / 2, zw, zh);
+  } else if (o.mode === 'cam') {
     const top = H * .36;
     region(ctx, draw, sw, sh, 0, 0, W, top, ...camBox(sw, sh, o.cam));
     region(ctx, draw, sw, sh, 0, top, W, H - top, 0, 0, sw, sh);
