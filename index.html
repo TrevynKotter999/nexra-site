@@ -90,6 +90,7 @@ header a{text-decoration:none;font-weight:500}
 <a href="#feat-hook" data-gate="hook">Hook titles<small>Pro and Max</small></a>
 <a href="#feat-saveall" data-gate="batch">Save all clips<small>Pro and Max</small></a>
 <a href="#pricing">Plans and pricing</a>
+<a href="#unlockBox" id="sideLogin">Log in / Enter code<small>Restore your plan</small></a>
 <a href="#chat" id="sideAsk">Ask a question</a>
 </nav>
 
@@ -267,10 +268,12 @@ header a{text-decoration:none;font-weight:500}
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you (be sure to check your spam or junk folder &mdash; it will most likely end up there).</p></div>
-<div class="row" style="margin-top:24px"><input type="text" id="key" placeholder="Enter your license key or code" style="max-width:420px"><button id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
+<div id="unlockBox" class="card" style="margin-top:18px;scroll-margin-top:90px"><strong>Already paid? Log in with your code or email</strong>
+<div class="row" style="margin-top:12px"><input type="text" id="key" placeholder="Enter your license key or code" style="max-width:420px"><button class="dark" id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
 <p class="dim" id="keyMsg" role="status"></p>
 <div class="row" style="margin-top:10px"><input type="email" id="findEmail" placeholder="Or find your plan by the email you paid with" style="max-width:420px"><button id="findPlan">Find my plan</button></div>
-<p class="dim" id="findMsg" role="status"></p>
+<p class="dim" id="findMsg" role="status" style="margin-bottom:0"></p>
+</div>
 </section>
 <footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use.</footer>
 
@@ -383,6 +386,7 @@ sideLinks.forEach(a => a.onclick = e => {
     if (unlocked) { e.preventDefault(); $('studio').scrollIntoView({ behavior: 'smooth' }); }
   } else {
     studioPinnedLink = null;
+    if (a.getAttribute('href') === '#unlockBox') setTimeout(() => $('key')?.focus({ preventScroll: true }), 450);
   }
 });
 if ('IntersectionObserver' in window) {
