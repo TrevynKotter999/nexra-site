@@ -152,7 +152,7 @@ header a{text-decoration:none;font-weight:500}
 <label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Upload an MP4, MOV, MKV, WebM, or TS recording directly from your device.</span></label>
 </div>
 <div class="row" style="margin-top:14px">
-<label>Clip length <select id="len"><option value="20">20 sec</option><option value="30">30 sec</option><option value="45" selected>45 sec</option><option value="60">60 sec</option><option value="90">90 sec</option><option value="120">2 min (Base)</option><option value="180">3 min (Pro)</option><option value="300">5 min (Max)</option></select></label>
+<label>Clip length <select id="len"><option value="20">20 sec</option><option value="30">30 sec</option><option value="45" selected>45 sec</option><option value="60">60 sec</option><option value="90" id="len90">90 sec (Included in Base)</option><option value="120" id="len120">2 min (Included in Base)</option><option value="180" id="len180">3 min (Included in Pro)</option><option value="300" id="len300">5 min (Included in Max)</option></select></label>
 <button class="dark" id="find" disabled>Find my clips</button>
 </div>
 <div id="status" role="status" hidden style="margin-top:14px"><strong id="msg"></strong> <a href="#pricing" id="upsell" hidden>View pricing</a><progress id="bar" max="1" value="0"></progress></div>
@@ -394,6 +394,10 @@ function setPlan(id) {
   $('camOpt').textContent = 'Facecam on top' + (plan.cam ? '' : ' (Pro)');
   $('qOpt').textContent = '1080p' + (plan.res >= 1080 ? '' : ' (Base)');
   $('q1440Opt').textContent = '1440p' + (plan.res >= 1440 ? '' : ' (Max)');
+  $('len90').textContent = '90 sec' + (plan.len >= 90 ? '' : ' (Included in Base)');
+  $('len120').textContent = '2 min' + (plan.len >= 120 ? '' : ' (Included in Base)');
+  $('len180').textContent = '3 min' + (plan.len >= 180 ? '' : ' (Included in Pro)');
+  $('len300').textContent = '5 min' + (plan.len >= 300 ? '' : ' (Included in Max)');
   $('popOpt').textContent = 'Yellow pop' + (plan.styles ? '' : ' (Pro)');
   $('boxOpt').textContent = 'Black box' + (plan.styles ? '' : ' (Pro)');
   $('hookLbl').textContent = 'Hook title' + (plan.hook ? '' : ' (Pro)');
