@@ -610,7 +610,6 @@ function highlight(ctx, chunk, t) {
     let x = (W - row.reduce((a, b) => a + b.w + gap, -gap)) / 2;
     for (const { word, w, i } of row) {
       ctx.save(); ctx.translate(x + w / 2, H * .68 + r * size * 1.2);
-      if (i === now) ctx.scale(1.1, 1.1);
       ctx.strokeStyle = '#000'; ctx.lineWidth = size * .24; ctx.strokeText(word, -w / 2, 0);
       ctx.fillStyle = i === now ? '#2bff6a' : '#fff'; ctx.fillText(word, -w / 2, 0);
       ctx.restore(); x += w + gap;
@@ -621,12 +620,10 @@ let blurCvs, blurCtx;
 function drawFrame(ctx, draw, sw, sh, o, words, t) {
   const W = ctx.canvas.width, H = ctx.canvas.height;
   const index = words ? words.findIndex(w => t >= w.start && t < w.end) : -1, word = words?.[index];
-  // Steady, natural framing with a gentle 1.02x -> 1.00x settle (no jittery zoom cuts)
-  const punch = t >= 0 && t < 2.0 ? 1 + 0.02 * Math.pow(1 - t / 2.0, 2) : 1;
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   const cover = Math.max(W / sw, H / sh), cw = sw * cover, ch = sh * cover;
-  if (o.mode === 'fill') draw((W - cw * punch) / 2 + (W - cw * punch) * (o.pos - 0.5), (H - ch * punch) / 2, cw * punch, ch * punch);
+  if (o.mode === 'fill') draw((W - cw) * o.pos, (H - ch) / 2, cw, ch);
   else if (o.mode === 'cam') {
     const top = H * .36;
     region(ctx, draw, sw, sh, 0, 0, W, top, ...camBox(sw, sh, o.cam));
@@ -646,7 +643,8 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
     const fit = Math.min(W / sw, H / sh);
     draw((W - sw * fit) / 2, (H - sh * fit) / 2, sw * fit, sh * fit);
   }
-  if (o.hook || words?.length) {
+  const showHook = o.hook && (t < 0 || t <= 3.8);
+  if (showHook || words?.length) {
     if (!ctx._scrimW || ctx._scrimW !== W) {
       ctx._scrimW = W;
       ctx._topG = ctx.createLinearGradient(0, 0, 0, H * .2);
@@ -654,14 +652,15 @@ function drawFrame(ctx, draw, sw, sh, o, words, t) {
       ctx._botG = ctx.createLinearGradient(0, H * .68, 0, H);
       ctx._botG.addColorStop(0, 'rgba(0,0,0,0)'); ctx._botG.addColorStop(1, 'rgba(0,0,0,0.45)');
     }
-    ctx.fillStyle = ctx._topG; ctx.fillRect(0, 0, W, H * .2);
-    ctx.fillStyle = ctx._botG; ctx.fillRect(0, H * .68, W, H * .32);
+    if (showHook) { ctx.fillStyle = ctx._topG; ctx.fillRect(0, 0, W, H * .2); }
+    if (words?.length) { ctx.fillStyle = ctx._botG; ctx.fillRect(0, H * .68, W, H * .32); }
   }
-  if (t >= 0 && t < 0.25) {
-    ctx.fillStyle = 'rgba(0,0,0,' + (1 - t / 0.25) * 0.65 + ')';
-    ctx.fillRect(0, 0, W, H);
+  if (showHook) {
+    const fade = t > 3.2 ? Math.max(0, 1 - (t - 3.2) / 0.6) : 1;
+    ctx.save(); ctx.globalAlpha = fade;
+    label(ctx, o.hook, H * .1, W * .062, 'hook');
+    ctx.restore();
   }
-  if (o.hook) label(ctx, o.hook, H * .1, W * .062, 'hook');
   if (word?.text && o.style === 'highlight') highlight(ctx, word, t);
   else if (word?.text) label(ctx, word.text.toUpperCase(), H * .72, W * .075, o.style);
   if (o.mark) { ctx.globalAlpha = .8; label(ctx, 'Made with Nexra.Ai', H * .95, W * .04, 'clean'); ctx.globalAlpha = 1; }
@@ -740,11 +739,11 @@ function pick(db, len, count) {
     // Place peak ~72% into the clip for clear setup/context, and snap start to a quiet pause
     const idealStart = Math.max(0, Math.min(i - Math.round(len * 0.72), Math.max(0, db.length - len)));
     let start = idealStart, quiet = Infinity;
-    for (let s = Math.max(0, idealStart - 6); s <= Math.min(Math.max(0, db.length - len), idealStart + 2); s++) {
+    for (let s = Math.max(0, idealStart - 8); s <= Math.min(Math.max(0, db.length - len), idealStart + 2); s++) {
       if (db[s] < quiet) { quiet = db[s]; start = s; }
     }
     const end = Math.min(total, start + len);
-    if (found.every(c => end + 8 <= c.start || start >= c.end + 8)) {
+    if (found.every(c => end + 12 <= c.start || start >= c.end + 12)) {
       found.push({ start, end, hype: Math.round(100 * value / best) });
     }
   }
@@ -759,8 +758,12 @@ $('find').onclick = async () => {
     await library();
     levels = await scan();
     clips = pick(levels, len, plan.found);
-    $('work').hidden = false;
     if (!clips.length) clips = [{ start: 0, end: Math.min(total, len), hype: 0 }];
+    // OpusClip-style: transcribe top clips to snap start/end to complete sentences and auto-suggest an intro hook
+    if (plan.captions || freeCaption()) {
+      await refineClipsWithSpeech(clips.slice(0, 3)).catch(() => {});
+    }
+    $('work').hidden = false;
     status(clips[0].hype ? 'Found ' + clips.length + ' clips, best first.' : 'No big loud moments, so here is the start. Click the timeline to pick your own.');
     select(0);
   } catch (e) { status(e.message || 'Could not read that file.', undefined, e.upsell); }
@@ -911,7 +914,11 @@ function renderWords() {
     return i;
   }));
 }
-function select(i) { sel = i; video.pause(); video.currentTime = clips[i].start + offset; renderList(); renderWords(); }
+function select(i) {
+  sel = i; video.pause(); video.currentTime = clips[i].start + offset;
+  if (plan.hook && clips[i].autoHook && !$('hook').dataset.userEdited) $('hook').value = clips[i].autoHook;
+  renderList(); renderWords();
+}
 document.querySelectorAll('[data-nudge]').forEach(b => b.onclick = () => {
   if (busy) return;
   const c = clips[sel], key = b.dataset.nudge, v = c[key] + +b.dataset.by;
@@ -935,7 +942,7 @@ $('quality').onchange = () => {
   }
 };
 $('style').onchange = () => { if (!['highlight', 'clean'].includes($('style').value) && !need(plan.styles, 'that caption style', 'Pro')) $('style').value = 'highlight'; };
-$('hook').oninput = () => { if (!plan.hook) { $('hook').value = ''; need(false, 'hook titles', 'Pro'); } };
+$('hook').oninput = () => { if (!plan.hook) { $('hook').value = ''; need(false, 'hook titles', 'Pro'); return; } $('hook').dataset.userEdited = $('hook').value.trim() ? '1' : ''; };
 $('cam').onclick = e => { const r = e.target.getBoundingClientRect(); cam = { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
 $('preview').onclick = () => $('play').click();
 $('play').onclick = () => {
@@ -965,14 +972,66 @@ video.onpause = () => $('play').textContent = 'Play preview';
 })();
 
 /* ---------- captions (speech model runs in the browser) ---------- */
-async function captionClip(c) {
+async function transcribeRange(start, end, labelText) {
   const model = await speechModel();
-  const audio = await speech(c), tokens = [], step = 28 * 16000;
+  const audio = await speech({ start, end }), tokens = [], step = 28 * 16000;
   for (let i = 0; i < audio.length; i += step) {
-    status('Writing captions...', i / audio.length);
+    status(labelText, i / audio.length);
     const r = await model(audio.subarray(i, i + step), { return_timestamps: 'word' });
     for (const w of r.chunks) tokens.push({ text: w.text, start: w.timestamp[0] + i / 16000, end: (w.timestamp[1] ?? w.timestamp[0] + .4) + i / 16000 });
   }
+  return tokens;
+}
+async function refineClipsWithSpeech(targetClips) {
+  for (let idx = 0; idx < targetClips.length; idx++) {
+    const c = targetClips[idx];
+    const winStart = Math.max(0, c.start - 8), winEnd = Math.min(total, c.end + 6);
+    const raw = await transcribeRange(winStart, winEnd, `Refining clip ${idx + 1} intro & sentences...`);
+    if (!raw.length) continue;
+    const abs = raw.map(t => ({ text: t.text, start: winStart + t.start, end: winStart + t.end }));
+    // Find sentence-start boundaries (after .?! or >0.65s pause)
+    const starts = [abs[0].start];
+    const ends = [];
+    for (let i = 0; i < abs.length; i++) {
+      const cur = abs[i], next = abs[i + 1];
+      const isBreak = /[.?!]$/.test(cur.text.trim()) || (next && next.start - cur.end > 0.65);
+      if (isBreak) {
+        ends.push(cur.end);
+        if (next) starts.push(next.start);
+      }
+    }
+    ends.push(abs[abs.length - 1].end);
+    // Snap clip start to nearest sentence start around c.start so it has a clean intro
+    let bestStart = c.start, minStartDiff = Infinity;
+    for (const s of starts) {
+      if (s >= winStart && s <= c.start + 5) {
+        const diff = Math.abs(s - c.start);
+        if (diff < minStartDiff) { minStartDiff = diff; bestStart = s; }
+      }
+    }
+    // Snap clip end to nearest sentence end around c.end (at least 15s long if possible)
+    let bestEnd = c.end, minEndDiff = Infinity;
+    for (const e of ends) {
+      if (e >= bestStart + 12 && e <= winEnd) {
+        const diff = Math.abs(e - c.end);
+        if (diff < minEndDiff) { minEndDiff = diff; bestEnd = e; }
+      }
+    }
+    c.start = Math.max(0, bestStart);
+    c.end = Math.min(total, Math.max(c.start + 5, bestEnd));
+    const clipped = abs.filter(t => t.end > c.start && t.start < c.end).map(t => ({
+      text: t.text,
+      start: Math.max(0, t.start - c.start),
+      end: Math.max(0, t.end - c.start)
+    }));
+    c.words = group(clipped);
+    // Build a short opening hook title from the first sentence
+    const introWords = clipped.slice(0, 7).map(t => t.text.trim()).join(' ').replace(/[.?!,]+$/, '');
+    if (introWords.length >= 6) c.autoHook = introWords.slice(0, 44) + (introWords.length > 44 ? '...' : '');
+  }
+}
+async function captionClip(c) {
+  const tokens = await transcribeRange(c.start, c.end, 'Writing captions...');
   c.words = group(tokens);
   if (c === clips[sel]) renderWords();
 }
@@ -1007,8 +1066,17 @@ function group(tokens) {
   const out = [];
   for (const { text, start, end } of tokens) {
     const last = out[out.length - 1];
-    if (last && last.n < 5 && (last.text.length + text.length) < 28 && start - last.end < .65) { last.parts.push(start - last.start); last.text += text; last.end = end; last.n++; }
-    else out.push({ text: text.trim(), start, end, n: 1, parts: [0] });
+    const endsSentence = last && /[.?!]$/.test(last.text.trim());
+    if (last && !endsSentence && last.n < 5 && (last.text.length + text.length) < 28 && start - last.end < .65) {
+      last.parts.push(start - last.start); last.text += text; last.end = end; last.n++;
+    } else {
+      out.push({ text: text.trim(), start, end, n: 1, parts: [0] });
+    }
+  }
+  // Ensure each caption stays readable for at least 0.9s without overlapping the next
+  for (let i = 0; i < out.length; i++) {
+    const nextStart = out[i + 1]?.start ?? Infinity;
+    out[i].end = Math.min(nextStart, Math.max(out[i].end, out[i].start + 0.9));
   }
   return out;
 }
