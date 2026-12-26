@@ -3,7 +3,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   headers: { 'content-type': 'application/json', 'cache-control': 'no-store' }
 });
 
-const LIMITS = { free: 3, base: 15, pro: 45, max: Infinity };
+const LIMITS = { free: 3, base: 15, pro: 30, max: Infinity };
 const TTL_45_DAYS = 60 * 60 * 24 * 45;
 
 async function sha256Hex(text) {
