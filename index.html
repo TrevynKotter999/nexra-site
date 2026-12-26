@@ -829,6 +829,7 @@ async function unlock(query) {
     const result = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(result.error || 'That code was not accepted.');
     if (!PLANS[result.plan]) throw new Error('That code did not return a valid plan.');
+    planExpiresAt = result.expires || null;
     if (result.key) store.set('nexra-key', result.key);
     setPlan(result.plan);
     status.textContent = 'Your ' + PLANS[result.plan].name + ' plan is unlocked.';

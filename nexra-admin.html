@@ -39,6 +39,7 @@ p.dim{color:#666;font-size:.9rem}
 <input type="text" id="name" autocomplete="off" placeholder="Name on their order">
 <button id="go">Confirm payment and email code</button>
 <div id="out" role="status"></div>
+<button type="button" id="copyCode" hidden style="margin-top:8px;background:#fff;color:#0a0a0a">Copy code</button>
 <p class="dim" id="savedMsg"></p>
 <p class="dim">Copy this code to the customer. It stops working on its own once the period is up &mdash; they'll need a new one to continue.</p>
 <h2 style="margin-top:34px">Recent purchases</h2>
@@ -64,6 +65,10 @@ document.getElementById('go').onclick = async () => {
     });
     const d = await r.json();
     out.textContent = r.ok ? d.key : d.error;
+    const cp = document.getElementById('copyCode');
+    cp.hidden = !(r.ok && d.key);
+    cp.onclick = () => navigator.clipboard.writeText(d.key).then(() => cp.textContent = 'Copied!');
+    cp.textContent = 'Copy code';
     document.getElementById('savedMsg').textContent = r.ok
       ? (d.emailSent
           ? 'Payment confirmed. Code emailed to ' + document.getElementById('email').value + '.'

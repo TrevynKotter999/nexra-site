@@ -11,12 +11,20 @@ async function sha256Hex(text) {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function resolvePlan(key, env) {
+async function resolvePlan(rawKey, env) {
+  const key = String(rawKey || '').trim().replace(/^["'`]+|["'`]+$/g, '');
   if (!key) return 'free';
   const codes = (env.FREE_CODES || '').split(',').map(c => c.trim()).filter(c => c.length >= 12);
   if (codes.includes(key)) return 'max';
+  const norm = key.toLowerCase();
+  if (env.PLANS_KV) {
+    try {
+      const kvRec = await env.PLANS_KV.get('key:' + norm, 'json');
+      if (kvRec && kvRec.plan && (!kvRec.expires || Date.now() < +kvRec.expires)) return kvRec.plan;
+    } catch {}
+  }
   if (!env.LICENSE_SECRET) return 'free';
-  const m = key.match(/^(base|pro|max)\.(\d+)\.([0-9a-f]{8,})$/);
+  const m = norm.match(/^(base|pro|max)\.(\d+)\.([0-9a-f]{8,})$/);
   if (!m) return 'free';
   const [, plan, expiry, mac] = m;
   const enc = new TextEncoder();

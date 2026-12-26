@@ -12,21 +12,33 @@ async function sign(text, secret) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const entered = new URL(request.url).searchParams.get('key');
+  const raw = new URL(request.url).searchParams.get('key') || '';
+  const entered = raw.trim().replace(/^["'`]+|["'`]+$/g, '');
   if (!entered) return json({ error: 'Enter a code.' }, 400);
 
   // The owner's own free-access codes: unlock Max, never expire.
   const codes = (env.FREE_CODES || '').split(',').map(c => c.trim()).filter(c => c.length >= 12);
   if (codes.includes(entered)) return json({ plan: 'max', key: entered });
 
+  const norm = entered.toLowerCase();
+  if (env.PLANS_KV) {
+    try {
+      const kvRec = await env.PLANS_KV.get('key:' + norm, 'json');
+      if (kvRec && kvRec.plan) {
+        if (!kvRec.expires || Date.now() < +kvRec.expires) return json({ plan: kvRec.plan, key: norm, expires: kvRec.expires || null });
+        return json({ error: 'This code has ended. Pay for another period to keep your plan.' }, 410);
+      }
+    } catch {}
+  }
+
   if (!env.LICENSE_SECRET) return json({ error: 'Payments are not set up yet.' }, 503);
 
   // A code issued by functions/api/admin.js after a payment was confirmed by hand.
-  const m = entered.match(/^(base|pro|max)\.(\d+)\.([0-9a-f]{8,})$/);
+  const m = norm.match(/^(base|pro|max)\.(\d+)\.([0-9a-f]{8,})$/);
   if (m) {
     const [, plan, expiry, mac] = m;
     if (mac === await sign(plan + '.' + expiry, env.LICENSE_SECRET)) {
-      if (Date.now() < +expiry) return json({ plan, key: entered, expires: +expiry });
+      if (Date.now() < +expiry) return json({ plan, key: norm, expires: +expiry });
       return json({ error: 'This code has ended. Pay for another period to keep your plan.' }, 410);
     }
   }

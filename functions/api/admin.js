@@ -38,10 +38,13 @@ export async function onRequestPost({ request, env }) {
   const name = String(body.name || 'there').trim().slice(0, 120) || 'there';
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return json({ error: 'Enter a valid customer email.' }, 400);
   let saved = false;
-  if (email && env.PLANS_KV) {
+  if (env.PLANS_KV) {
     const ttl = Math.max(60, Math.floor((expiry - Date.now()) / 1000));
-    await env.PLANS_KV.put('email:' + email, JSON.stringify({ key, plan: body.plan, expires: expiry }), { expirationTtl: ttl });
-    saved = true;
+    await env.PLANS_KV.put('key:' + key, JSON.stringify({ plan: body.plan, expires: expiry }), { expirationTtl: ttl });
+    if (email) {
+      await env.PLANS_KV.put('email:' + email, JSON.stringify({ key, plan: body.plan, expires: expiry }), { expirationTtl: ttl });
+      saved = true;
+    }
   }
   let emailSent = false, emailError = '';
   if (email && env.GMAIL_SCRIPT_URL && env.GMAIL_SCRIPT_SECRET) {
