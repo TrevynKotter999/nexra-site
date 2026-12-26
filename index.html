@@ -1439,6 +1439,9 @@ const BACKUP = [
   [/upload|private|privacy|data/i, 'Your video is processed in your browser and is not uploaded.'],
   [/how|work|start|use|clip/i, 'Drop your recording into the Studio, press "Find my clips", pick one, adjust it and press "Save clip".']
 ];
+const emailHref = (addr, subj) => /iPhone|iPad|iPod|Android/i.test(navigator.userAgent)
+  ? 'mailto:' + addr + '?subject=' + encodeURIComponent(subj)
+  : 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(addr) + '&su=' + encodeURIComponent(subj);
 const renderBubble = (el, text) => {
   el.replaceChildren();
   const emailRe = /([a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})/gi;
