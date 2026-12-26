@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexra.Ai - Live Visitors</title>
+<meta name="robots" content="noindex">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:#f5f5f3;font:15px/1.5 Inter,system-ui,sans-serif}
+main{max-width:760px;margin:48px auto;padding:0 20px}
+.card{background:#141414;border:1px solid #282828;border-radius:18px;padding:22px;margin-top:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid #333;background:#1c1c1c;color:#f5f5f3}
+button{background:#fff;color:#0a0a0a;border-color:#fff;font-weight:700;cursor:pointer}
+.big{font-size:3rem;font-weight:800;letter-spacing:-.05em;line-height:1}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2ecc71;box-shadow:0 0 0 4px rgba(46,204,113,.2);margin-right:8px}
+.dim{color:#9a9a95;font-size:.9rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:16px}
+.vrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #242424;font-size:.9rem}
+.vrow:last-child{border-bottom:0}
+.pill{padding:3px 10px;border-radius:999px;background:#222;border:1px solid #353535;font-size:.76rem;font-weight:600}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="justify-content:space-between">
+<h1 style="margin:0;letter-spacing:-.03em">Live Visitors</h1>
+<a href="/nexra-admin" style="color:#aaa;text-decoration:none;font-size:.9rem">&larr; Back to Admin</a>
+</div>
+<p class="dim">Auto-refreshes every 5 seconds. Shows visitors currently on nexraclips.pages.dev.</p>
+
+<div id="authCard" class="card">
+<div class="row">
+<input type="password" id="pw" placeholder="Admin password" style="flex:1;min-width:200px">
+<button id="go">Open live view</button>
+</div>
+<p class="dim" id="err" style="margin:8px 0 0"></p>
+</div>
+
+<div id="dash" hidden>
+<div class="grid">
+<div class="card" style="margin:0">
+<div class="dim"><span class="dot"></span>Right now</div>
+<div class="big" id="liveCount" style="margin-top:10px">0</div>
+</div>
+<div class="card" style="margin:0">
+<div class="dim">Views today</div>
+<div class="big" id="todayViews" style="margin-top:10px">0</div>
+</div>
+</div>
+
+<div class="card">
+<strong style="display:block;margin-bottom:10px">Active visitors</strong>
+<div id="liveList" class="dim">No visitors right now.</div>
+</div>
+
+<div class="card">
+<strong style="display:block;margin-bottom:10px">Last 7 days</strong>
+<div id="dayList"></div>
+</div>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let timer = null;
+
+async function refresh() {
+  const password = $('pw').value;
+  if (!password) return;
+  try {
+    const r = await fetch('/api/visitors', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action: 'stats', password })
+    });
+    const d = await r.json();
+    if (!r.ok || !d.ok) { $('err').textContent = d.error || 'Could not load.'; return; }
+    $('authCard').hidden = true;
+    $('dash').hidden = false;
+    $('liveCount').textContent = d.liveCount;
+    $('todayViews').textContent = d.days?.[0]?.views ?? 0;
+
+    if (!d.live.length) {
+      $('liveList').textContent = 'No visitors right now.';
+    } else {
+      $('liveList').replaceChildren(...d.live.map(v => {
+        const row = document.createElement('div'); row.className = 'vrow';
+        const left = document.createElement('span');
+        left.textContent = v.country + ' · ' + v.device + ' · ' + (v.dark ? 'Dark' : 'Light');
+        const right = document.createElement('span'); right.className = 'pill';
+        right.textContent = v.plan.toUpperCase() + ' · ' + Math.max(0, Math.round((Date.now() - v.seenAt) / 1000)) + 's ago';
+        row.append(left, right);
+        return row;
+      }));
+    }
+
+    $('dayList').replaceChildren(...(d.days || []).map(day => {
+      const row = document.createElement('div'); row.className = 'vrow';
+      const l = document.createElement('span'); l.textContent = day.date;
+      const r = document.createElement('strong'); r.textContent = day.views + ' visits';
+      row.append(l, r);
+      return row;
+    }));
+  } catch { $('err').textContent = 'Connection error.'; }
+}
+
+$('go').onclick = () => {
+  refresh();
+  clearInterval(timer);
+  timer = setInterval(refresh, 5000);
+};
+$('pw').onkeydown = e => { if (e.key === 'Enter') $('go').click(); };
+</script>
+</body>
+</html>
