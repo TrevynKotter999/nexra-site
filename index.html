@@ -46,8 +46,8 @@ h2{font-size:2rem;margin-bottom:8px}
 section,.tourItem{scroll-margin-top:88px}
 #ytForm{scroll-margin-top:130px}
 section.wrap,#features{padding-top:56px;padding-bottom:56px}
-button,select,input[type=text],input[type=email],.btn{font:inherit;color:#0a0a0a;background:#fff;border:1px solid #d9d9d9;border-radius:10px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
-input[type=text],input[type=email]{cursor:text;width:100%}
+button,select,input[type=text],input[type=email],input[type=password],.btn{font:inherit;color:#0a0a0a;background:#fff;border:1px solid #d9d9d9;border-radius:10px;padding:9px 15px;cursor:pointer;text-decoration:none;display:inline-block}
+input[type=text],input[type=email],input[type=password]{cursor:text;width:100%}
 #ytBtn,#len,#find{white-space:nowrap;flex-shrink:0}
 #len{width:auto;min-width:128px;padding:9px 12px}
 button:hover:not(:disabled),.btn:hover{border-color:#0a0a0a}
@@ -67,10 +67,12 @@ header .wrap{display:flex;gap:20px;align-items:center;min-height:64px}
 .logo img{display:block;width:118px;height:36px;object-fit:contain}
 header a{text-decoration:none;font-weight:500}
 #activeSection{padding:5px 12px;border-radius:999px;background:#f2f2ef;border:1px solid #e1e1dc;color:#111;font-size:.78rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+#acctPill{border:1px solid #d9d9d5;border-radius:99px;padding:4px 12px;font-size:.82rem;font-weight:600;white-space:nowrap;background:#fff}
+#acctPill:hover{border-color:#0a0a0a}
 #planTag{border:1px solid #0a0a0a;border-radius:99px;padding:2px 12px;font-size:.85rem;font-weight:600;white-space:nowrap}
-@media(max-width:620px){header nav.row{display:none}#activeSection{max-width:130px;font-size:.72rem;padding:4px 9px}}
+@media(max-width:620px){header nav.row{display:none}#activeSection{max-width:110px;font-size:.72rem;padding:4px 9px}#acctPill{padding:3px 10px;font-size:.76rem}}
 </style>
-<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><span id="planTag">Free plan</span></div></header>
+<header><div class="wrap"><a class="logo" href="/" aria-label="Nexra.Ai home"><img src="/nexra-logo.png?v=3" alt="Nexra logo"></a><span id="activeSection" hidden></span><nav class="row" style="gap:20px"><a href="#studio">Studio</a><a href="#features">Features</a><a href="#pricing">Pricing</a></nav><a href="#accountBox" id="acctPill">Log in</a><span id="planTag">Free plan</span></div></header>
 <style>
 #side{position:fixed;left:14px;top:84px;width:190px;max-height:calc(100vh - 110px);overflow:auto;z-index:4;border:1px solid #e6e6e6;border-radius:16px;padding:10px;background:#fff}
 #side strong{display:block;padding:4px 10px 8px}
@@ -90,7 +92,8 @@ header a{text-decoration:none;font-weight:500}
 <a href="#feat-hook" data-gate="hook">Hook titles<small>Pro and Max</small></a>
 <a href="#feat-saveall" data-gate="batch">Save all clips<small>Pro and Max</small></a>
 <a href="#pricing">Plans and pricing</a>
-<a href="#unlockBox" id="sideLogin">Log in / Enter code<small>Restore your plan</small></a>
+<a href="#accountBox" id="sideAccount">Account login<small>Sign in or sign up</small></a>
+<a href="#unlockBox" id="sideLogin">Enter code<small>License key &amp; lookup</small></a>
 <a href="#chat" id="sideAsk">Ask a question</a>
 </nav>
 
@@ -268,7 +271,26 @@ header a{text-decoration:none;font-weight:500}
 </div>
 <div class="card" style="margin-top:18px"><strong>How your code arrives</strong>
 <p class="dim" id="paymentHelp" style="margin-bottom:0">Pay with PayPal, then email <span id="contactSpot">the site owner</span> with the email you paid from and the plan and payment period. After payment is confirmed, your unlock code will be emailed to you (be sure to check your spam or junk folder &mdash; it will most likely end up there).</p></div>
-<div id="unlockBox" class="card" style="margin-top:18px;scroll-margin-top:90px"><strong>Already paid? Log in with your code or email</strong>
+<div id="accountBox" class="card" style="margin-top:18px;scroll-margin-top:90px">
+<strong>Account</strong>
+<p class="dim" id="acctSub" style="margin:4px 0 12px">Sign in or create a Nexra account with your email and password.</p>
+<div id="acctLoggedOut">
+<div class="row">
+<input type="email" id="acctEmail" placeholder="Email address" autocomplete="email" style="max-width:260px">
+<input type="password" id="acctPw" placeholder="Password (6+ characters)" autocomplete="current-password" style="max-width:240px">
+<button class="dark" id="btnLogin" type="button">Log in</button>
+<button id="btnSignup" type="button">Create account</button>
+</div>
+</div>
+<div id="acctLoggedIn" hidden>
+<div class="row" style="justify-content:space-between">
+<span id="acctWho" style="font-weight:600"></span>
+<button id="btnLogout" type="button">Log out</button>
+</div>
+</div>
+<p class="dim" id="acctMsg" role="status" style="margin-bottom:0"></p>
+</div>
+<div id="unlockBox" class="card" style="margin-top:14px;scroll-margin-top:90px"><strong>Have a license code?</strong>
 <div class="row" style="margin-top:12px"><input type="text" id="key" placeholder="Enter your license key or code" style="max-width:420px"><button class="dark" id="useKey">Unlock</button><button id="copyKey" hidden>Copy my key</button></div>
 <p class="dim" id="keyMsg" role="status"></p>
 <div class="row" style="margin-top:10px"><input type="email" id="findEmail" placeholder="Or find your plan by the email you paid with" style="max-width:420px"><button id="findPlan">Find my plan</button></div>
@@ -1007,6 +1029,53 @@ $('all').onclick = () => { if (need(plan.batch, 'Save all', 'Pro')) exportClips(
 
 /* ---------- start ---------- */
 setPlan('free');
+/* ---------- user accounts ---------- */
+function renderAccount(data) {
+  const loggedIn = Boolean(data?.loggedIn && data?.email);
+  $('acctLoggedOut').hidden = loggedIn;
+  $('acctLoggedIn').hidden = !loggedIn;
+  if (loggedIn) {
+    $('acctWho').textContent = 'Signed in as ' + data.email;
+    $('acctPill').textContent = data.email.split('@')[0];
+    if (data.activePlan?.key && data.activePlan?.plan && PLANS[data.activePlan.plan]) {
+      store.set('nexra-key', data.activePlan.key);
+      setPlan(data.activePlan.plan);
+    }
+  } else {
+    $('acctPill').textContent = 'Log in';
+  }
+}
+async function submitAuth(action) {
+  const email = $('acctEmail').value.trim(), password = $('acctPw').value;
+  if (!email || !password) { $('acctMsg').textContent = 'Enter your email and password.'; return; }
+  $('btnLogin').disabled = $('btnSignup').disabled = true;
+  $('acctMsg').textContent = action === 'signup' ? 'Creating account...' : 'Logging in...';
+  try {
+    const r = await fetch('/api/auth', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ action, email, password })
+    });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Could not sign in.');
+    $('acctPw').value = '';
+    renderAccount(d);
+    $('acctMsg').textContent = action === 'signup' ? 'Account created and signed in.' : 'Signed in.' + (d.activePlan ? ' Your ' + PLANS[d.activePlan.plan].name + ' plan is active.' : '');
+  } catch (e) {
+    $('acctMsg').textContent = e.message || 'Could not reach account server.';
+  } finally {
+    $('btnLogin').disabled = $('btnSignup').disabled = false;
+  }
+}
+$('btnLogin').onclick = () => submitAuth('login');
+$('btnSignup').onclick = () => submitAuth('signup');
+$('btnLogout').onclick = async () => {
+  await fetch('/api/auth', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: 'logout' }) }).catch(() => {});
+  renderAccount({ loggedIn: false });
+  $('acctMsg').textContent = 'Logged out.';
+};
+fetch('/api/auth', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => { if (d) renderAccount(d); }).catch(() => {});
+
 const session = new URLSearchParams(location.search).get('session_id');
 if (session) { history.replaceState(null, '', location.pathname + '#pricing'); unlock('session_id=' + encodeURIComponent(session)); }
 else if (store.get('nexra-key')) unlock('key=' + encodeURIComponent(store.get('nexra-key')));
@@ -1104,8 +1173,8 @@ section.wrap>h2,#features h2{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-
 #studio>.card,#editor{border-color:#e9e9e7;box-shadow:0 18px 48px rgba(0,0,0,.055)}
 .card{border-color:#e9e9e7;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,.035);transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s var(--ease)}
 .grid>.card:hover{transform:translateY(-4px);box-shadow:0 18px 42px rgba(0,0,0,.09);border-color:#cfcfcb}
-button,select,input[type=text],input[type=email],.btn{border-color:#dededb;border-radius:12px;transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
-input[type=text]:focus,input[type=email]:focus,select:focus{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.07);outline:none}
+button,select,input[type=text],input[type=email],input[type=password],.btn{border-color:#dededb;border-radius:12px;transition:transform .18s var(--ease),box-shadow .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
+input[type=text]:focus,input[type=email]:focus,input[type=password]:focus,select:focus{border-color:#111;box-shadow:0 0 0 3px rgba(0,0,0,.07);outline:none}
 button:hover:not(:disabled),.btn:hover{border-color:#111}
 button.dark,.btn.dark{box-shadow:0 5px 14px rgba(0,0,0,.12)}
 button.dark:hover:not(:disabled),.btn.dark:hover{background:#222;border-color:#222;transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.16)}
