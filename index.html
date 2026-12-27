@@ -282,8 +282,9 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 <div class="card"><strong>Is your video on YouTube?</strong>
 <form id="ytForm" class="row" style="margin-top:10px;flex-wrap:nowrap"><input type="text" id="yt" placeholder="Paste your YouTube link" aria-label="YouTube link"><button class="dark" id="ytBtn">Clip video</button></form>
 <p class="dim" id="ytMsg" style="margin:10px 0 0">Paste a YouTube link to load it into the clipper.</p>
+<p class="dim" style="margin:6px 0 0;font-size:.78rem">Only clip content you own or have permission to use.</p>
 <div id="ytBox" hidden><iframe id="ytFrame" title="Your YouTube video" style="width:100%;aspect-ratio:16/9;border:0;border-radius:12px;margin:10px 0" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><a class="btn dark" id="ytStudio" target="_blank" rel="noopener">Open in YouTube Studio to download</a></div></div>
-<label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Upload an MP4, MOV, MKV, WebM, or TS recording directly from your device.</span></label>
+<label id="drop"><input type="file" id="file" accept="video/*,.mkv,.ts"><strong id="dropText">Click to choose your video, or drag it here</strong><br><span class="dim">Upload an MP4, MOV, MKV, WebM, or TS recording directly from your device.</span><br><span class="dim" style="font-size:.76rem">Only clip content you own or have permission to use.</span></label>
 </div>
 <div class="row" style="margin-top:14px">
 <label>Clip length <select id="len"><option value="20">20 sec</option><option value="30">30 sec</option><option value="45" selected>45 sec</option><option value="60">60 sec</option><option value="90" id="len90">90 sec (Included in Base)</option><option value="120" id="len120">2 min (Included in Base)</option><option value="180" id="len180">3 min (Included in Pro)</option><option value="300" id="len300">5 min (Included in Max)</option></select></label>
@@ -472,7 +473,7 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 <p class="dim" id="findMsg" role="status" style="margin-bottom:0"></p>
 </div>
 </section>
-<footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use.</footer>
+<footer class="wrap dim" style="border-top:1px solid #eee;padding:28px 20px">Nexra.Ai. Please only use videos you own or have permission to use. DMCA / copyright inquiries: <a href="mailto:nexraclipping.ai@gmail.com" style="color:inherit;text-decoration:underline">nexraclipping.ai@gmail.com</a>.</footer>
 
 <script type="module">
 const $ = id => document.getElementById(id);
