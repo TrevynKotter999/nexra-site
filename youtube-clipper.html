@@ -13,18 +13,35 @@
   header{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(16px,5vw,48px);border-bottom:1px solid var(--border)}
   .pill{padding:8px 15px;border-radius:999px;font-size:.85rem;font-weight:600;text-decoration:none;border:1px solid var(--border);color:var(--text);background:var(--card)}
   .pill.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-  main{max-width:780px;margin:0 auto;padding:64px clamp(16px,5vw,32px) 80px;text-align:center}
+  main{max-width:880px;margin:0 auto;padding:54px clamp(16px,5vw,32px) 80px;text-align:center}
   .tag{display:inline-block;padding:5px 12px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;border:1px solid rgba(239,68,68,.35);color:#ef4444;background:rgba(239,68,68,.08);margin-bottom:16px}
   h1{font-size:clamp(2.3rem,5.5vw,3.8rem);letter-spacing:-.045em;margin:0 0 14px;line-height:1.05}
-  .lead{color:var(--muted);font-size:1.05rem;margin:0 auto 30px;max-width:560px;line-height:1.55}
-  .yt-box{display:flex;gap:10px;padding:10px;border-radius:999px;background:var(--card);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.18);margin-bottom:30px}
+  .lead{color:var(--muted);font-size:1.05rem;margin:0 auto 28px;max-width:560px;line-height:1.55}
+  .yt-box{display:flex;gap:10px;padding:10px;border-radius:999px;background:var(--card);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.18);margin:0 auto 14px;max-width:740px}
   .yt-box input{flex:1;min-width:0;border:0;background:transparent;color:var(--text);font:inherit;padding:8px 16px;outline:none}
   .yt-box button{padding:12px 22px;border-radius:999px;border:0;background:#ef4444;color:#fff;font-weight:700;font:inherit;cursor:pointer;white-space:nowrap}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left}
+  .yt-box button:disabled{opacity:.55;cursor:default}
+  .yt-opts{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:26px;font-size:.88rem;color:var(--muted)}
+  .yt-opts select{padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit}
+  .yt-status{max-width:740px;margin:0 auto 24px;padding:14px 18px;border-radius:18px;background:var(--card);border:1px solid var(--border);text-align:left}
+  .yt-bar{height:8px;border-radius:999px;background:rgba(128,128,140,.2);overflow:hidden;margin-top:10px}
+  .yt-bar>i{display:block;height:100%;width:0%;border-radius:999px;background:#ef4444;transition:width .25s ease}
+  .yt-workspace{max-width:860px;margin:0 auto 28px;padding:24px;border-radius:26px;background:var(--card);border:1px solid var(--border);text-align:left;display:grid;grid-template-columns:1fr 270px;gap:24px;align-items:start}
+  .clip-chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+  .clip-chips button{padding:8px 13px;border-radius:999px;border:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:.82rem;font-weight:600;cursor:pointer}
+  .clip-chips button.active{background:#ef4444;border-color:#ef4444;color:#fff}
+  .ws-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .ws-actions button{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
+  .ws-actions button.primary{background:#ef4444;border-color:#ef4444;color:#fff}
+  .ws-actions button:disabled{opacity:.5;cursor:default}
+  .pv-wrap{width:100%;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#000;border:2px solid var(--border)}
+  .pv-wrap canvas{width:100%;height:100%;display:block}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left;max-width:740px;margin:0 auto}
   .step{padding:18px;border-radius:18px;background:var(--card);border:1px solid var(--border)}
   .step b{display:block;margin-bottom:4px;font-size:.95rem}
   .step span{font-size:.84rem;color:var(--muted)}
-  @media(max-width:640px){.yt-box{flex-direction:column;border-radius:20px}.steps{grid-template-columns:1fr}}
+  [hidden]{display:none!important}
+  @media(max-width:740px){.yt-box{flex-direction:column;border-radius:20px}.steps,.yt-workspace{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -38,22 +55,221 @@
 <main>
   <span class="tag">Free · Direct Link Clipper</span>
   <h1>YouTube Clipper</h1>
-  <p class="lead">Drop any YouTube stream, podcast, or gaming video link below. Nexra fetches the video and launches straight into highlight clipping.</p>
+  <p class="lead">Drop any YouTube stream, podcast, or gaming video link below. Nexra fetches the video and clips the best moments right here.</p>
   <form class="yt-box" id="ytPageForm">
     <input id="ytLink" type="url" required placeholder="https://www.youtube.com/watch?v=...">
-    <button type="submit">Clip YouTube Video →</button>
+    <button id="ytSubmit" type="submit">Clip YouTube Video →</button>
   </form>
-  <div class="steps">
+  <div class="yt-opts">
+    <label for="ytLen">Clip length:</label>
+    <select id="ytLen">
+      <option value="30">30 sec</option>
+      <option value="45" selected>45 sec</option>
+      <option value="60">60 sec</option>
+      <option value="90">90 sec</option>
+    </select>
+  </div>
+
+  <div class="yt-status" id="ytStatus" hidden>
+    <div id="ytStatusText" style="font-size:.9rem;font-weight:600">Connecting...</div>
+    <div class="yt-bar"><i id="ytBar"></i></div>
+  </div>
+
+  <div class="yt-workspace" id="ytWorkspace" hidden>
+    <div>
+      <strong style="font-size:1.08rem">Detected Highlight Clips</strong>
+      <p style="margin:4px 0 0;font-size:.85rem;color:var(--muted)">Pick a highlight moment below, preview it in 9:16, and save your clip.</p>
+      <div class="clip-chips" id="clipChips"></div>
+      <div id="clipInfo" style="font-size:.86rem;color:var(--muted)"></div>
+      <div class="ws-actions">
+        <button type="button" id="playBtn">Play preview</button>
+        <button type="button" id="saveBtn" class="primary">Save clip (MP4)</button>
+      </div>
+    </div>
+    <div class="pv-wrap"><canvas id="pv" width="360" height="640"></canvas></div>
+  </div>
+
+  <div class="steps" id="ytSteps">
     <div class="step"><b>1. Paste any URL</b><span>Works with regular YouTube videos, Shorts, and livestreams.</span></div>
     <div class="step"><b>2. Auto highlight scan</b><span>Finds the loudest reactions and best story moments.</span></div>
-    <div class="step"><b>3. Export 9:16 MP4</b><span>Save vertical clips with optional captions &amp; hooks.</span></div>
+    <div class="step"><b>3. Export 9:16 MP4</b><span>Save vertical clips right from this page.</span></div>
   </div>
 </main>
+<video id="srcVideo" playsinline muted style="display:none"></video>
 <script>
-document.getElementById('ytPageForm').onsubmit = e => {
+let ytServer = (localStorage.getItem('nexra_yt_server') || '').trim().replace(/\/+$/, '');
+fetch('/api/yt-config').then(r => r.ok ? r.json() : null).then(cfg => {
+  if (cfg?.ready && cfg.endpoint && !ytServer) ytServer = cfg.endpoint.replace(/\/+$/, '');
+}).catch(() => {});
+
+const $ = id => document.getElementById(id);
+const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const setStat = (msg, p) => {
+  $('ytStatus').hidden = false;
+  $('ytStatusText').textContent = msg;
+  if (typeof p === 'number') $('ytBar').style.width = Math.max(0, Math.min(100, Math.round(p * 100))) + '%';
+};
+
+let videoFile = null, clips = [], sel = 0, playing = false, raf = 0;
+const vid = $('srcVideo'), pv = $('pv').getContext('2d');
+
+function drawFrame() {
+  const W = 360, H = 640;
+  const sw = vid.videoWidth || 1280, sh = vid.videoHeight || 720;
+  const k = Math.max(W / sw, H / sh);
+  const dw = sw * k, dh = sh * k;
+  pv.fillStyle = '#000'; pv.fillRect(0, 0, W, H);
+  pv.drawImage(vid, (W - dw) / 2, (H - dh) / 2, dw, dh);
+}
+function loop() {
+  if (!playing) return;
+  drawFrame();
+  if (vid.currentTime >= clips[sel].end) { playing = false; vid.pause(); $('playBtn').textContent = 'Play preview'; return; }
+  raf = requestAnimationFrame(loop);
+}
+function selectClip(i) {
+  sel = i;
+  playing = false; vid.pause(); cancelAnimationFrame(raf);
+  $('playBtn').textContent = 'Play preview';
+  [...$('clipChips').children].forEach((b, idx) => b.classList.toggle('active', idx === i));
+  const c = clips[i];
+  $('clipInfo').textContent = 'Clip from ' + fmt(c.start) + ' to ' + fmt(c.end) + ' (' + Math.round(c.end - c.start) + 's) · Hype score ' + c.score;
+  vid.currentTime = c.start;
+  vid.onseeked = () => { drawFrame(); vid.onseeked = null; };
+}
+$('playBtn').onclick = async () => {
+  if (!clips.length) return;
+  if (playing) { playing = false; vid.pause(); cancelAnimationFrame(raf); $('playBtn').textContent = 'Play preview'; return; }
+  if (vid.currentTime < clips[sel].start || vid.currentTime >= clips[sel].end - 0.1) vid.currentTime = clips[sel].start;
+  vid.muted = false;
+  await vid.play().catch(() => {});
+  playing = true; $('playBtn').textContent = 'Pause preview';
+  loop();
+};
+
+async function findEnergyClips(file, clipLen) {
+  const dur = vid.duration || 60;
+  let peaks = [];
+  try {
+    const ab = await file.slice(0, Math.min(file.size, 32 * 1024 * 1024)).arrayBuffer();
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    const buf = await ac.decodeAudioData(ab);
+    const ch = buf.getChannelData(0), sr = buf.sampleRate;
+    const win = sr;
+    const energies = [];
+    for (let i = 0; i < ch.length; i += win) {
+      let sum = 0, end = Math.min(i + win, ch.length);
+      for (let j = i; j < end; j++) sum += ch[j] * ch[j];
+      energies.push({ t: i / sr, e: Math.sqrt(sum / Math.max(1, end - i)) });
+    }
+    energies.sort((a, b) => b.e - a.e);
+    for (const p of energies) {
+      if (peaks.every(x => Math.abs(x.t - p.t) > clipLen * 0.7)) peaks.push(p);
+      if (peaks.length >= 5) break;
+    }
+    await ac.close().catch(() => {});
+  } catch {}
+  if (!peaks.length) peaks = [{ t: dur * 0.2, e: 1 }, { t: dur * 0.5, e: 0.9 }, { t: dur * 0.75, e: 0.85 }];
+  const maxE = peaks[0].e || 1;
+  return peaks.map(p => {
+    const start = Math.max(0, Math.min(dur - clipLen, p.t - clipLen * 0.35));
+    const end = Math.min(dur, start + clipLen);
+    return { start, end, score: Math.max(60, Math.min(100, Math.round((p.e / maxE) * 100))) };
+  });
+}
+
+$('saveBtn').onclick = async () => {
+  if (!videoFile || !clips.length) return;
+  $('saveBtn').disabled = true;
+  setStat('Rendering 9:16 MP4 clip...', 0.2);
+  try {
+    const mb = await import('/mediabunny.mjs');
+    const input = new mb.Input({ source: new mb.BlobSource(videoFile), formats: mb.ALL_FORMATS });
+    const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
+    const canvas = document.createElement('canvas'); canvas.width = 720; canvas.height = 1280;
+    const ctx = canvas.getContext('2d');
+    const c = clips[sel];
+    const conv = await mb.Conversion.init({
+      input, output, tracks: 'primary',
+      trim: { start: c.start, end: c.end },
+      video: {
+        codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: 4500000, forceTranscode: true, processedWidth: 720, processedHeight: 1280,
+        process: s => {
+          const sw = s.displayWidth, sh = s.displayHeight, k = Math.max(720 / sw, 1280 / sh);
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 720, 1280);
+          s.draw(ctx, (720 - sw * k) / 2, (1280 - sh * k) / 2, sw * k, sh * k);
+          return canvas;
+        }
+      },
+      audio: { codec: 'aac', forceTranscode: true }
+    });
+    conv.onProgress = p => setStat('Rendering 9:16 MP4 clip...', p);
+    await conv.execute();
+    const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'nexra-yt-' + fmt(c.start).replace(/:/g, '-') + '.mp4';
+    a.click();
+    setStat('Clip saved!', 1);
+  } catch (err) {
+    setStat(err?.message || 'Could not export clip in this browser. Try Chrome or Edge.', 0);
+  }
+  $('saveBtn').disabled = false;
+};
+
+$('ytPageForm').onsubmit = async e => {
   e.preventDefault();
-  const u = document.getElementById('ytLink').value.trim();
-  if (u) location.href = '/?yt=' + encodeURIComponent(u) + '#studio';
+  const rawUrl = $('ytLink').value.trim();
+  const id = rawUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/)?.[1];
+  if (!id) { setStat('That does not look like a valid YouTube link.', 0); return; }
+  if (!ytServer) { setStat('YouTube server is not connected yet. Try again in a moment.', 0); return; }
+
+  $('ytSubmit').disabled = true;
+  $('ytWorkspace').hidden = true;
+  setStat('Starting YouTube download...', 0.05);
+  try {
+    const startRes = await fetch(`${ytServer}/api/yt-start`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: rawUrl, maxRes: 720 })
+    });
+    const started = await startRes.json().catch(() => null);
+    if (!startRes.ok || !started?.jobId) throw new Error(started?.error || 'Could not start download.');
+
+    while (true) {
+      await new Promise(r => setTimeout(r, 600));
+      const jr = await fetch(`${ytServer}/api/yt-job/${encodeURIComponent(started.jobId)}`, { cache: 'no-store' });
+      const job = await jr.json().catch(() => null);
+      if (!jr.ok || !job) throw new Error('Lost connection to YouTube downloader.');
+      if (job.status === 'error') throw new Error(job.error || 'Could not download YouTube video.');
+      if (job.status === 'ready') break;
+      setStat(job.status === 'merging' ? 'Preparing MP4...' : 'Downloading from YouTube...', Math.min(0.7, (job.progress || 0) * 0.7));
+    }
+
+    setStat('Loading video into clipper...', 0.75);
+    const res = await fetch(`${ytServer}/api/yt-file/${encodeURIComponent(started.jobId)}`);
+    if (!res.ok) throw new Error('Transfer failed (' + res.status + ').');
+    const blob = await res.blob();
+    videoFile = new File([blob], `youtube-${id}.mp4`, { type: 'video/mp4' });
+    vid.src = URL.createObjectURL(videoFile);
+    await new Promise((ok, bad) => { vid.onloadedmetadata = ok; vid.onerror = bad; });
+
+    setStat('Finding best highlight moments...', 0.9);
+    clips = await findEnergyClips(videoFile, +$('ytLen').value || 45);
+    $('clipChips').replaceChildren(...clips.map((c, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = fmt(c.start) + ' | ' + Math.round(c.end - c.start) + 's | hype ' + c.score;
+      b.onclick = () => selectClip(i);
+      return b;
+    }));
+    $('ytSteps').hidden = true;
+    $('ytWorkspace').hidden = false;
+    selectClip(0);
+    setStat('Found ' + clips.length + ' highlight clips ready to preview & save!', 1);
+  } catch (err) {
+    setStat(err?.message || 'Could not load YouTube video.', 0);
+  }
+  $('ytSubmit').disabled = false;
 };
 </script>
 </body>

@@ -1655,7 +1655,7 @@ function startNewProject(prefillUrl) {
   closeProjectsPage();
   const studio = $('studio');
   if (studio) studio.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  const ytInput = $('ytUrl');
+  const ytInput = $('yt');
   if (ytInput) {
     ytInput.value = prefillUrl || '';
     setTimeout(() => ytInput.focus({ preventScroll: true }), 220);
@@ -1732,8 +1732,8 @@ function addProject(c, W) {
   const items = getProjects();
   items.unshift({
     title: $('hook').value.trim() || c.autoHook || file?.name || 'Nexra clip',
-    source: file?.name || $('ytUrl')?.value?.trim() || '',
-    url: $('ytUrl')?.value?.trim() || '',
+    source: file?.name || $('yt')?.value?.trim() || '',
+    url: $('yt')?.value?.trim() || '',
     duration: Math.round(c.end - c.start),
     quality: W + 'p',
     savedAt: Date.now()
@@ -1791,8 +1791,8 @@ if (location.hash && location.hash.startsWith('#feat-')) openTourModal(location.
   if (qp.get('mode') && $('mode')) { $('mode').value = qp.get('mode'); showMode(); }
   if (qp.get('style') && $('style')) $('style').value = qp.get('style');
   if (qp.get('hook') && $('hook')) $('hook').value = qp.get('hook');
-  if (qp.get('yt') && $('ytUrl')) {
-    $('ytUrl').value = qp.get('yt');
+  if (qp.get('yt') && $('yt')) {
+    $('yt').value = qp.get('yt');
     setTimeout(() => $('ytBtn')?.click(), 180);
   }
 }
