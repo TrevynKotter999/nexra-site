@@ -193,7 +193,7 @@ $('saveBtn').onclick = async () => {
       input, output, tracks: 'primary',
       trim: { start: c.start, end: c.end },
       video: {
-        codec: 'avc', hardwareAcceleration: 'prefer-hardware', latencyMode: 'realtime', bitrate: 4500000, forceTranscode: true, processedWidth: 720, processedHeight: 1280,
+        codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: 4500000, forceTranscode: true, processedWidth: 720, processedHeight: 1280,
         process: s => {
           const sw = s.displayWidth, sh = s.displayHeight, k = Math.max(720 / sw, 1280 / sh);
           ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 720, 1280);
