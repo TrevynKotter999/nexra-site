@@ -76,6 +76,11 @@
       <option value="60">60 sec</option>
       <option value="90">90 sec</option>
     </select>
+    <label for="ytFetchRes" style="margin-left:8px">Download:</label>
+    <select id="ytFetchRes">
+      <option value="720" selected>720p (Fastest)</option>
+      <option value="1080">1080p (HD)</option>
+    </select>
   </div>
 
   <div class="yt-status" id="ytStatus" hidden>
@@ -303,7 +308,7 @@ async function findEnergyClips(file, clipLen) {
   const dur = vid.duration || 60;
   let peaks = [];
   try {
-    const ab = await file.slice(0, Math.min(file.size, 12 * 1024 * 1024)).arrayBuffer();
+    const ab = await file.slice(0, Math.min(file.size, 6 * 1024 * 1024)).arrayBuffer();
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     const buf = await ac.decodeAudioData(ab);
     const ch = buf.getChannelData(0), sr = buf.sampleRate;
@@ -443,9 +448,10 @@ $('ytPageForm').onsubmit = async e => {
   $('ytWorkspace').hidden = true;
   setStat('Starting YouTube download...', 0.05);
   try {
+    const fetchRes = +$('ytFetchRes')?.value || 720;
     const startRes = await fetch(`${ytServer}/api/yt-start`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ url: rawUrl, maxRes: 720 })
+      body: JSON.stringify({ url: rawUrl, maxRes: fetchRes })
     });
     const started = await startRes.json().catch(() => null);
     if (!startRes.ok || !started?.jobId) throw new Error(started?.error || 'Could not start download.');
@@ -460,10 +466,26 @@ $('ytPageForm').onsubmit = async e => {
       setStat(job.status === 'merging' ? 'Preparing MP4...' : 'Downloading from YouTube...', Math.min(0.7, (job.progress || 0) * 0.7));
     }
 
-    setStat('Loading video into clipper...', 0.75);
+    setStat('Loading video into clipper...', 0.72);
     const res = await fetch(`${ytServer}/api/yt-file/${encodeURIComponent(started.jobId)}`);
     if (!res.ok) throw new Error('Transfer failed (' + res.status + ').');
-    const blob = await res.blob();
+    let blob;
+    const totalBytes = Number(res.headers.get('content-length') || 0);
+    if (res.body) {
+      const reader = res.body.getReader(), chunks = [];
+      let rec = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        rec += value.byteLength;
+        const mb = (rec / 1048576).toFixed(1);
+        setStat(totalBytes ? `Loading video: ${mb} / ${(totalBytes / 1048576).toFixed(1)} MB` : `Loading video: ${mb} MB...`, totalBytes ? 0.72 + 0.2 * (rec / totalBytes) : 0.82);
+      }
+      blob = new Blob(chunks, { type: 'video/mp4' });
+    } else {
+      blob = await res.blob();
+    }
     videoFile = new File([blob], `youtube-${id}.mp4`, { type: 'video/mp4' });
     vid.src = URL.createObjectURL(videoFile);
     await new Promise((ok, bad) => { vid.onloadedmetadata = ok; vid.onerror = bad; });
