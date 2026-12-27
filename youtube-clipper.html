@@ -159,8 +159,8 @@ const setStat = (msg, p) => {
   if (typeof p === 'number') $('ytBar').style.width = Math.max(0, Math.min(100, Math.round(p * 100))) + '%';
 };
 
-let videoFile = null, clips = [], sel = 0, playing = false, raf = 0, whisperPipe = null, cam = { x: 0.85, y: 0.2 };
-const vid = $('srcVideo'), pv = $('pv').getContext('2d');
+let videoFile = null, clips = [], sel = 0, playing = false, raf = 0, whisperPipe = null, cam = { x: 0.85, y: 0.2 }, loadedRes = 720;
+const vid = $('srcVideo'), pvEl = $('pv'), pv = pvEl.getContext('2d');
 
 function drawCaptionsOn(ctx, words, t, W, H, style) {
   if (!words || !words.length) return;
@@ -231,20 +231,26 @@ function renderFrameTo(ctx, drawFn, sw, sh, W, H, layout, posPct, hookText, word
   drawCaptionsOn(ctx, words, relTime, W, H, capStyle);
 }
 function drawFrame() {
+  const q = +$('wsQuality').value || 1080;
+  const pw = q >= 1080 ? 540 : 360, ph = q >= 1080 ? 960 : 640;
+  if (pvEl.width !== pw || pvEl.height !== ph) { pvEl.width = pw; pvEl.height = ph; }
   const sw = vid.videoWidth || 1280, sh = vid.videoHeight || 720;
   const c = clips[sel];
   const relT = c ? Math.max(0, vid.currentTime - c.start) : 0;
   renderFrameTo(
     pv,
     (dx, dy, dw, dh, rx, ry, rw, rh) => pv.drawImage(vid, rx, ry, rw, rh, dx, dy, dw, dh),
-    sw, sh, 360, 640, $('wsLayout').value, +$('wsPos').value, $('wsHook').value.trim(), c?.words, relT, $('wsCapStyle').value
+    sw, sh, pw, ph, $('wsLayout').value, +$('wsPos').value, $('wsHook').value.trim(), c?.words, relT, $('wsCapStyle').value
   );
   drawCamPicker();
 }
 function updateClipInfo() {
   if (!clips.length) return;
   const c = clips[sel];
-  $('clipInfo').textContent = 'Clip from ' + fmt(c.start) + ' to ' + fmt(c.end) + ' (' + Math.round(c.end - c.start) + 's) · Hype score ' + c.score + (c.words ? ' · Captioned' : '');
+  const q = +$('wsQuality').value || 1080;
+  const qRes = q + '×' + Math.round(q * 16 / 9);
+  const srcNote = (q > loadedRes && $('ytLink').value.trim()) ? ' (source ' + loadedRes + 'p — re-clip at 1080p for native HD)' : '';
+  $('clipInfo').textContent = 'Clip from ' + fmt(c.start) + ' to ' + fmt(c.end) + ' (' + Math.round(c.end - c.start) + 's) · Hype ' + c.score + ' · Export ' + qRes + srcNote + (c.words ? ' · Captioned' : '');
 }
 function rebuildClipChips() {
   $('clipChips').replaceChildren(...clips.map((c, i) => {
@@ -263,6 +269,17 @@ $('wsLayout').onchange = () => {
   drawFrame();
 };
 $('wsPos').oninput = () => drawFrame();
+$('wsQuality').onchange = () => {
+  const q = +$('wsQuality').value || 1080;
+  if ($('ytFetchRes')) $('ytFetchRes').value = q >= 1080 ? '1080' : '720';
+  updateClipInfo();
+  drawFrame();
+};
+if ($('ytFetchRes')) $('ytFetchRes').onchange = () => {
+  if ($('wsQuality')) $('wsQuality').value = $('ytFetchRes').value;
+  updateClipInfo();
+  drawFrame();
+};
 $('wsCamSize').oninput = () => { drawCamPicker(); drawFrame(); };
 $('wsHook').oninput = () => drawFrame();
 $('wsCapStyle').onchange = () => drawFrame();
@@ -451,6 +468,8 @@ $('ytPageForm').onsubmit = async e => {
   setStat('Starting YouTube download...', 0.05);
   try {
     const fetchRes = +$('ytFetchRes')?.value || 720;
+    loadedRes = fetchRes;
+    if ($('wsQuality')) $('wsQuality').value = String(fetchRes);
     const startRes = await fetch(`${ytServer}/api/yt-start`, {
       method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ url: rawUrl, maxRes: fetchRes })
