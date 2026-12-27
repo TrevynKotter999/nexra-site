@@ -6,11 +6,14 @@ import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
 
+import { fileURLToPath } from 'node:url';
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT || 8787);
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*';
 const MAX_CONCURRENT = Number(process.env.MAX_CONCURRENT || 2);
 const MAX_FILESIZE = process.env.MAX_FILESIZE || '1500M';
 const YTDLP_BIN = process.env.YTDLP_BIN || 'yt-dlp';
+const DEFAULT_COOKIES = path.join(__dirname, 'cookies.txt');
 const JOB_TTL_MS = 10 * 60 * 1000;
 
 const YT_ID_RE = /(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/;
@@ -54,15 +57,19 @@ function runYtDlp(videoUrl, outTemplate, onProgress, maxRes = 720) {
     const cap = [720, 1080, 1440].includes(Number(maxRes)) ? Number(maxRes) : 720;
     const fmt = cap <= 720
       // Prefer fast pre-muxed 720p MP4 so downloads finish quickly without heavy ffmpeg merging
-      ? 'best[ext=mp4][height<=720]/bestvideo[ext=mp4][vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best'
+      ? 'best[ext=mp4][height<=720][acodec!=none][vcodec!=none]/best[ext=mp4][height<=720]/bestvideo[ext=mp4][vcodec^=avc1][height<=720]+bestaudio[ext=m4a]/best[ext=mp4]/best'
       : `bestvideo[ext=mp4][vcodec^=avc1][height<=${cap}]+bestaudio[ext=m4a]/bestvideo[height<=${cap}]+bestaudio/best[ext=mp4][height<=${cap}]/best[ext=mp4]/best`;
+    const cookiesFile = process.env.YTDLP_COOKIES || (fs.existsSync(DEFAULT_COOKIES) ? DEFAULT_COOKIES : '');
     const args = [
       '--no-playlist',
       '--no-warnings',
       '--newline',
-      '--concurrent-fragments', '4',
+      '--concurrent-fragments', '8',
+      '--http-chunk-size', '10M',
+      '--buffer-size', '32K',
       '--socket-timeout', '15',
       '--max-filesize', MAX_FILESIZE,
+      ...(cookiesFile ? ['--cookies', cookiesFile] : []),
       '-f', fmt,
       '--merge-output-format', 'mp4',
       '-o', outTemplate,

@@ -151,7 +151,7 @@ async function findEnergyClips(file, clipLen) {
   const dur = vid.duration || 60;
   let peaks = [];
   try {
-    const ab = await file.slice(0, Math.min(file.size, 32 * 1024 * 1024)).arrayBuffer();
+    const ab = await file.slice(0, Math.min(file.size, 12 * 1024 * 1024)).arrayBuffer();
     const ac = new (window.AudioContext || window.webkitAudioContext)();
     const buf = await ac.decodeAudioData(ab);
     const ch = buf.getChannelData(0), sr = buf.sampleRate;
@@ -193,7 +193,7 @@ $('saveBtn').onclick = async () => {
       input, output, tracks: 'primary',
       trim: { start: c.start, end: c.end },
       video: {
-        codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: 4500000, forceTranscode: true, processedWidth: 720, processedHeight: 1280,
+        codec: 'avc', hardwareAcceleration: 'prefer-hardware', latencyMode: 'realtime', bitrate: 4500000, forceTranscode: true, processedWidth: 720, processedHeight: 1280,
         process: s => {
           const sw = s.displayWidth, sh = s.displayHeight, k = Math.max(720 / sw, 1280 / sh);
           ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 720, 1280);
