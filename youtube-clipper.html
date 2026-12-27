@@ -34,6 +34,14 @@
   .ws-actions button{padding:10px 18px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.88rem;font-weight:700;cursor:pointer}
   .ws-actions button.primary{background:#ef4444;border-color:#ef4444;color:#fff}
   .ws-actions button:disabled{opacity:.5;cursor:default}
+  .ws-controls{display:grid;gap:11px;margin:14px 0 4px;padding:14px;border-radius:16px;background:rgba(128,128,140,.08);border:1px solid var(--border)}
+  .ws-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:.84rem}
+  .ws-row label{color:var(--muted);font-weight:600}
+  .ws-row select,.ws-row input[type=text]{padding:6px 11px;border-radius:10px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.84rem}
+  .ws-row input[type=text]{flex:1;min-width:150px}
+  .ws-row input[type=range]{flex:1;min-width:140px;accent-color:#ef4444}
+  .ws-mini{padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font:inherit;font-size:.78rem;font-weight:700;cursor:pointer}
+  .ws-mini:hover{border-color:#ef4444}
   .pv-wrap{width:100%;aspect-ratio:9/16;border-radius:20px;overflow:hidden;background:#000;border:2px solid var(--border)}
   .pv-wrap canvas{width:100%;height:100%;display:block}
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;text-align:left;max-width:740px;margin:0 auto}
@@ -81,6 +89,30 @@
       <p style="margin:4px 0 0;font-size:.85rem;color:var(--muted)">Pick a highlight moment below, preview it in 9:16, and save your clip.</p>
       <div class="clip-chips" id="clipChips"></div>
       <div id="clipInfo" style="font-size:.86rem;color:var(--muted)"></div>
+      <div class="ws-controls">
+        <div class="ws-row">
+          <label>Start</label>
+          <button type="button" class="ws-mini" id="sMinus">-5s</button>
+          <button type="button" class="ws-mini" id="sPlus">+5s</button>
+          <label style="margin-left:6px">End</label>
+          <button type="button" class="ws-mini" id="eMinus">-5s</button>
+          <button type="button" class="ws-mini" id="ePlus">+5s</button>
+        </div>
+        <div class="ws-row">
+          <label for="wsLayout">Layout</label>
+          <select id="wsLayout"><option value="fill">Zoom to fill</option><option value="fit">Fit full screen</option></select>
+          <label for="wsQuality" style="margin-left:6px">Quality</label>
+          <select id="wsQuality"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option></select>
+        </div>
+        <div class="ws-row" id="wsCropRow">
+          <label for="wsPos">Move crop</label>
+          <input type="range" id="wsPos" min="0" max="100" value="50">
+        </div>
+        <div class="ws-row">
+          <label for="wsHook">Hook title</label>
+          <input type="text" id="wsHook" placeholder="Wait for the ending...">
+        </div>
+      </div>
       <div class="ws-actions">
         <button type="button" id="playBtn">Play preview</button>
         <button type="button" id="saveBtn" class="primary">Save clip (MP4)</button>
@@ -113,14 +145,46 @@ const setStat = (msg, p) => {
 let videoFile = null, clips = [], sel = 0, playing = false, raf = 0;
 const vid = $('srcVideo'), pv = $('pv').getContext('2d');
 
-function drawFrame() {
-  const W = 360, H = 640;
-  const sw = vid.videoWidth || 1280, sh = vid.videoHeight || 720;
-  const k = Math.max(W / sw, H / sh);
-  const dw = sw * k, dh = sh * k;
-  pv.fillStyle = '#000'; pv.fillRect(0, 0, W, H);
-  pv.drawImage(vid, (W - dw) / 2, (H - dh) / 2, dw, dh);
+function renderFrameTo(ctx, src, sw, sh, W, H, layout, posPct, hookText) {
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  if (layout === 'fit') {
+    const k = Math.min(W / sw, H / sh);
+    const dw = sw * k, dh = sh * k;
+    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  } else {
+    const k = Math.max(W / sw, H / sh);
+    const dw = sw * k, dh = sh * k;
+    const x = (W - dw) * (posPct / 100);
+    ctx.drawImage(src, x, (H - dh) / 2, dw, dh);
+  }
+  if (hookText) {
+    const pad = Math.round(W * 0.045);
+    const boxH = Math.round(H * 0.11);
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, W, boxH);
+    ctx.fillStyle = '#0a0a0a';
+    ctx.font = '800 ' + Math.round(W * 0.055) + 'px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(hookText.slice(0, 48), W / 2, boxH / 2, W - pad * 2);
+  }
 }
+function drawFrame() {
+  const sw = vid.videoWidth || 1280, sh = vid.videoHeight || 720;
+  renderFrameTo(pv, vid, sw, sh, 360, 640, $('wsLayout').value, +$('wsPos').value, $('wsHook').value.trim());
+}
+function updateClipInfo() {
+  if (!clips.length) return;
+  const c = clips[sel];
+  $('clipInfo').textContent = 'Clip from ' + fmt(c.start) + ' to ' + fmt(c.end) + ' (' + Math.round(c.end - c.start) + 's) · Hype score ' + c.score;
+}
+$('wsLayout').onchange = () => { $('wsCropRow').hidden = $('wsLayout').value !== 'fill'; drawFrame(); };
+$('wsPos').oninput = () => drawFrame();
+$('wsHook').oninput = () => drawFrame();
+$('sMinus').onclick = () => { if (!clips.length) return; clips[sel].start = Math.max(0, clips[sel].start - 5); updateClipInfo(); vid.currentTime = clips[sel].start; };
+$('sPlus').onclick = () => { if (!clips.length) return; clips[sel].start = Math.min(clips[sel].end - 5, clips[sel].start + 5); updateClipInfo(); vid.currentTime = clips[sel].start; };
+$('eMinus').onclick = () => { if (!clips.length) return; clips[sel].end = Math.max(clips[sel].start + 5, clips[sel].end - 5); updateClipInfo(); };
+$('ePlus').onclick = () => { if (!clips.length) return; clips[sel].end = Math.min(vid.duration || clips[sel].end + 5, clips[sel].end + 5); updateClipInfo(); };
 function loop() {
   if (!playing) return;
   drawFrame();
@@ -186,18 +250,37 @@ $('saveBtn').onclick = async () => {
     const mb = await import('/mediabunny.mjs');
     const input = new mb.Input({ source: new mb.BlobSource(videoFile), formats: mb.ALL_FORMATS });
     const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
-    const canvas = document.createElement('canvas'); canvas.width = 720; canvas.height = 1280;
+    const W = +$('wsQuality').value || 1080;
+    const H = Math.round(W * 16 / 9);
+    const layout = $('wsLayout').value;
+    const posPct = +$('wsPos').value;
+    const hookText = $('wsHook').value.trim();
+    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
     const c = clips[sel];
     const conv = await mb.Conversion.init({
       input, output, tracks: 'primary',
       trim: { start: c.start, end: c.end },
       video: {
-        codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: 4500000, forceTranscode: true, processedWidth: 720, processedHeight: 1280,
+        codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
         process: s => {
-          const sw = s.displayWidth, sh = s.displayHeight, k = Math.max(720 / sw, 1280 / sh);
-          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 720, 1280);
-          s.draw(ctx, (720 - sw * k) / 2, (1280 - sh * k) / 2, sw * k, sh * k);
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+          const sw = s.displayWidth, sh = s.displayHeight;
+          if (layout === 'fit') {
+            const k = Math.min(W / sw, H / sh);
+            s.draw(ctx, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
+          } else {
+            const k = Math.max(W / sw, H / sh);
+            s.draw(ctx, (W - sw * k) * (posPct / 100), (H - sh * k) / 2, sw * k, sh * k);
+          }
+          if (hookText) {
+            const boxH = Math.round(H * 0.11);
+            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, boxH);
+            ctx.fillStyle = '#0a0a0a';
+            ctx.font = '800 ' + Math.round(W * 0.055) + 'px Inter, system-ui, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(hookText.slice(0, 48), W / 2, boxH / 2, W - Math.round(W * 0.09));
+          }
           return canvas;
         }
       },
