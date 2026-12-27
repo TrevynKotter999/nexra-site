@@ -97,25 +97,37 @@
           <label style="margin-left:6px">End</label>
           <button type="button" class="ws-mini" id="eMinus">-5s</button>
           <button type="button" class="ws-mini" id="ePlus">+5s</button>
+          <button type="button" class="ws-mini" id="addHere">Add clip from here</button>
         </div>
         <div class="ws-row">
           <label for="wsLayout">Layout</label>
-          <select id="wsLayout"><option value="fill">Zoom to fill</option><option value="fit">Fit full screen</option></select>
+          <select id="wsLayout"><option value="fill">Zoom to fill</option><option value="fit">Fit full screen</option><option value="cam">Facecam on top</option></select>
           <label for="wsQuality" style="margin-left:6px">Quality</label>
           <select id="wsQuality"><option value="720">720p</option><option value="1080" selected>1080p</option><option value="1440">1440p</option></select>
         </div>
         <div class="ws-row" id="wsCropRow">
-          <label for="wsPos">Move crop</label>
+          <label for="wsPos">Move crop left or right</label>
           <input type="range" id="wsPos" min="0" max="100" value="50">
+        </div>
+        <div id="wsCamWrap" hidden style="display:grid;gap:8px">
+          <small style="color:var(--muted)">Click your facecam in the picture below.</small>
+          <canvas id="wsCamCanvas" width="320" height="180" style="width:100%;max-width:320px;border-radius:12px;border:1px solid var(--border);cursor:crosshair"></canvas>
+          <div class="ws-row"><label for="wsCamSize">Facecam box size</label><input type="range" id="wsCamSize" min="10" max="60" value="28"></div>
         </div>
         <div class="ws-row">
           <label for="wsHook">Hook title</label>
           <input type="text" id="wsHook" placeholder="Wait for the ending...">
         </div>
+        <div class="ws-row">
+          <button type="button" class="ws-mini" id="wsCapBtn">Add captions</button>
+          <label for="wsCapStyle">Style</label>
+          <select id="wsCapStyle"><option value="highlight">Word highlight</option><option value="clean">Clean white</option><option value="pop">Yellow pop</option><option value="box">Black box</option></select>
+        </div>
       </div>
       <div class="ws-actions">
         <button type="button" id="playBtn">Play preview</button>
-        <button type="button" id="saveBtn" class="primary">Save clip (MP4)</button>
+        <button type="button" id="saveBtn" class="primary">Save clip</button>
+        <button type="button" id="saveAllBtn">Save all</button>
       </div>
     </div>
     <div class="pv-wrap"><canvas id="pv" width="360" height="640"></canvas></div>
@@ -142,49 +154,125 @@ const setStat = (msg, p) => {
   if (typeof p === 'number') $('ytBar').style.width = Math.max(0, Math.min(100, Math.round(p * 100))) + '%';
 };
 
-let videoFile = null, clips = [], sel = 0, playing = false, raf = 0;
+let videoFile = null, clips = [], sel = 0, playing = false, raf = 0, whisperPipe = null, cam = { x: 0.85, y: 0.2 };
 const vid = $('srcVideo'), pv = $('pv').getContext('2d');
 
-function renderFrameTo(ctx, src, sw, sh, W, H, layout, posPct, hookText) {
+function drawCaptionsOn(ctx, words, t, W, H, style) {
+  if (!words || !words.length) return;
+  const line = words.find(w => t >= w.start && t <= w.end);
+  if (!line) return;
+  const fs = Math.round(W * 0.062);
+  ctx.font = '800 ' + fs + 'px Inter, system-ui, sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const y = Math.round(H * 0.78);
+  const txt = line.text.trim();
+  if (style === 'box') {
+    const tw = Math.min(W - 40, ctx.measureText(txt).width + 26);
+    ctx.fillStyle = 'rgba(0,0,0,.85)';
+    ctx.fillRect((W - tw) / 2, y - fs * 0.8, tw, fs * 1.6);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(txt, W / 2, y, W - 40);
+  } else {
+    ctx.lineWidth = Math.max(3, Math.round(fs * 0.16));
+    ctx.strokeStyle = '#000';
+    ctx.strokeText(txt, W / 2, y, W - 40);
+    ctx.fillStyle = style === 'pop' ? '#facc15' : style === 'highlight' ? '#2ecc71' : '#fff';
+    ctx.fillText(txt, W / 2, y, W - 40);
+  }
+}
+
+function drawCamPicker() {
+  if ($('wsLayout').value !== 'cam') return;
+  const c = $('wsCamCanvas'), g = c.getContext('2d');
+  g.drawImage(vid, 0, 0, c.width, c.height);
+  const s = (+$('wsCamSize').value / 100);
+  const rw = c.width * s, rh = rw * 0.75;
+  g.strokeStyle = '#ef4444'; g.lineWidth = 3;
+  g.strokeRect(cam.x * c.width - rw / 2, cam.y * c.height - rh / 2, rw, rh);
+}
+$('wsCamCanvas').onclick = e => {
+  const r = $('wsCamCanvas').getBoundingClientRect();
+  cam.x = Math.max(0.1, Math.min(0.9, (e.clientX - r.left) / r.width));
+  cam.y = Math.max(0.1, Math.min(0.9, (e.clientY - r.top) / r.height));
+  drawCamPicker(); drawFrame();
+};
+
+function renderFrameTo(ctx, drawFn, sw, sh, W, H, layout, posPct, hookText, words, relTime, capStyle) {
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  if (layout === 'fit') {
+  if (layout === 'cam') {
+    const topH = Math.round(H * 0.36);
+    const s = (+$('wsCamSize').value / 100);
+    const rw = sw * s, rh = rw * (topH / W);
+    const rx = Math.max(0, Math.min(sw - rw, cam.x * sw - rw / 2));
+    const ry = Math.max(0, Math.min(sh - rh, cam.y * sh - rh / 2));
+    drawFn(0, 0, W, topH, rx, ry, rw, rh);
+    const botH = H - topH, k = Math.max(W / sw, botH / sh);
+    drawFn((W - sw * k) * (posPct / 100), topH + (botH - sh * k) / 2, sw * k, sh * k, 0, 0, sw, sh);
+  } else if (layout === 'fit') {
     const k = Math.min(W / sw, H / sh);
-    const dw = sw * k, dh = sh * k;
-    ctx.drawImage(src, (W - dw) / 2, (H - dh) / 2, dw, dh);
+    drawFn((W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k, 0, 0, sw, sh);
   } else {
     const k = Math.max(W / sw, H / sh);
-    const dw = sw * k, dh = sh * k;
-    const x = (W - dw) * (posPct / 100);
-    ctx.drawImage(src, x, (H - dh) / 2, dw, dh);
+    drawFn((W - sw * k) * (posPct / 100), (H - sh * k) / 2, sw * k, sh * k, 0, 0, sw, sh);
   }
   if (hookText) {
-    const pad = Math.round(W * 0.045);
-    const boxH = Math.round(H * 0.11);
-    ctx.fillStyle = '#fff';
-    ctx.fillRect(0, 0, W, boxH);
+    const pad = Math.round(W * 0.045), boxH = Math.round(H * 0.11);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, boxH);
     ctx.fillStyle = '#0a0a0a';
     ctx.font = '800 ' + Math.round(W * 0.055) + 'px Inter, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(hookText.slice(0, 48), W / 2, boxH / 2, W - pad * 2);
   }
+  drawCaptionsOn(ctx, words, relTime, W, H, capStyle);
 }
 function drawFrame() {
   const sw = vid.videoWidth || 1280, sh = vid.videoHeight || 720;
-  renderFrameTo(pv, vid, sw, sh, 360, 640, $('wsLayout').value, +$('wsPos').value, $('wsHook').value.trim());
+  const c = clips[sel];
+  const relT = c ? Math.max(0, vid.currentTime - c.start) : 0;
+  renderFrameTo(
+    pv,
+    (dx, dy, dw, dh, rx, ry, rw, rh) => pv.drawImage(vid, rx, ry, rw, rh, dx, dy, dw, dh),
+    sw, sh, 360, 640, $('wsLayout').value, +$('wsPos').value, $('wsHook').value.trim(), c?.words, relT, $('wsCapStyle').value
+  );
+  drawCamPicker();
 }
 function updateClipInfo() {
   if (!clips.length) return;
   const c = clips[sel];
-  $('clipInfo').textContent = 'Clip from ' + fmt(c.start) + ' to ' + fmt(c.end) + ' (' + Math.round(c.end - c.start) + 's) · Hype score ' + c.score;
+  $('clipInfo').textContent = 'Clip from ' + fmt(c.start) + ' to ' + fmt(c.end) + ' (' + Math.round(c.end - c.start) + 's) · Hype score ' + c.score + (c.words ? ' · Captioned' : '');
 }
-$('wsLayout').onchange = () => { $('wsCropRow').hidden = $('wsLayout').value !== 'fill'; drawFrame(); };
+function rebuildClipChips() {
+  $('clipChips').replaceChildren(...clips.map((c, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = fmt(c.start) + ' | ' + Math.round(c.end - c.start) + 's | hype ' + c.score;
+    b.classList.toggle('active', i === sel);
+    b.onclick = () => selectClip(i);
+    return b;
+  }));
+}
+$('wsLayout').onchange = () => {
+  const m = $('wsLayout').value;
+  $('wsCropRow').hidden = m === 'fit';
+  $('wsCamWrap').hidden = m !== 'cam';
+  drawFrame();
+};
 $('wsPos').oninput = () => drawFrame();
+$('wsCamSize').oninput = () => { drawCamPicker(); drawFrame(); };
 $('wsHook').oninput = () => drawFrame();
-$('sMinus').onclick = () => { if (!clips.length) return; clips[sel].start = Math.max(0, clips[sel].start - 5); updateClipInfo(); vid.currentTime = clips[sel].start; };
-$('sPlus').onclick = () => { if (!clips.length) return; clips[sel].start = Math.min(clips[sel].end - 5, clips[sel].start + 5); updateClipInfo(); vid.currentTime = clips[sel].start; };
-$('eMinus').onclick = () => { if (!clips.length) return; clips[sel].end = Math.max(clips[sel].start + 5, clips[sel].end - 5); updateClipInfo(); };
-$('ePlus').onclick = () => { if (!clips.length) return; clips[sel].end = Math.min(vid.duration || clips[sel].end + 5, clips[sel].end + 5); updateClipInfo(); };
+$('wsCapStyle').onchange = () => drawFrame();
+$('sMinus').onclick = () => { if (!clips.length) return; clips[sel].start = Math.max(0, clips[sel].start - 5); updateClipInfo(); rebuildClipChips(); vid.currentTime = clips[sel].start; };
+$('sPlus').onclick = () => { if (!clips.length) return; clips[sel].start = Math.min(clips[sel].end - 5, clips[sel].start + 5); updateClipInfo(); rebuildClipChips(); vid.currentTime = clips[sel].start; };
+$('eMinus').onclick = () => { if (!clips.length) return; clips[sel].end = Math.max(clips[sel].start + 5, clips[sel].end - 5); updateClipInfo(); rebuildClipChips(); };
+$('ePlus').onclick = () => { if (!clips.length) return; clips[sel].end = Math.min(vid.duration || clips[sel].end + 5, clips[sel].end + 5); updateClipInfo(); rebuildClipChips(); };
+$('addHere').onclick = () => {
+  if (!vid.duration) return;
+  const len = +$('ytLen').value || 45;
+  const start = Math.max(0, Math.min(vid.duration - len, vid.currentTime || 0));
+  clips.push({ start, end: Math.min(vid.duration, start + len), score: 90 });
+  rebuildClipChips();
+  selectClip(clips.length - 1);
+};
 function loop() {
   if (!playing) return;
   drawFrame();
@@ -242,63 +330,107 @@ async function findEnergyClips(file, clipLen) {
   });
 }
 
-$('saveBtn').onclick = async () => {
+$('wsCapBtn').onclick = async () => {
   if (!videoFile || !clips.length) return;
-  $('saveBtn').disabled = true;
-  setStat('Rendering 9:16 MP4 clip...', 0.2);
+  const c = clips[sel];
+  $('wsCapBtn').disabled = true;
+  setStat('Loading caption engine...', 0.15);
   try {
     const mb = await import('/mediabunny.mjs');
-    const input = new mb.Input({ source: new mb.BlobSource(videoFile), formats: mb.ALL_FORMATS });
-    const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
-    const W = +$('wsQuality').value || 1080;
-    const H = Math.round(W * 16 / 9);
-    const layout = $('wsLayout').value;
-    const posPct = +$('wsPos').value;
-    const hookText = $('wsHook').value.trim();
-    const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
-    const ctx = canvas.getContext('2d');
-    const c = clips[sel];
-    const conv = await mb.Conversion.init({
-      input, output, tracks: 'primary',
-      trim: { start: c.start, end: c.end },
-      video: {
-        codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
-        process: s => {
-          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-          const sw = s.displayWidth, sh = s.displayHeight;
-          if (layout === 'fit') {
-            const k = Math.min(W / sw, H / sh);
-            s.draw(ctx, (W - sw * k) / 2, (H - sh * k) / 2, sw * k, sh * k);
-          } else {
-            const k = Math.max(W / sw, H / sh);
-            s.draw(ctx, (W - sw * k) * (posPct / 100), (H - sh * k) / 2, sw * k, sh * k);
+    const inp = new mb.Input({ source: new mb.BlobSource(videoFile), formats: mb.ALL_FORMATS });
+    const track = await inp.getPrimaryAudioTrack();
+    if (!track) throw new Error('No audio track found for captions.');
+    const parts = []; let rate = 0;
+    for await (const s of new mb.AudioSampleSink(track).samples(c.start, c.end)) {
+      rate = s.sampleRate;
+      const f = new Float32Array(s.numberOfFrames);
+      s.copyTo(f, { planeIndex: 0, format: 'f32-planar' });
+      parts.push(f); s.close();
+    }
+    const totalLen = parts.reduce((n, a) => n + a.length, 0);
+    const merged = new Float32Array(totalLen);
+    let off = 0; for (const p of parts) { merged.set(p, off); off += p.length; }
+    const oc = new OfflineAudioContext(1, Math.ceil(totalLen * 16000 / rate), 16000);
+    const ab = oc.createBuffer(1, totalLen, rate); ab.copyToChannel(merged, 0);
+    const src = oc.createBufferSource(); src.buffer = ab; src.connect(oc.destination); src.start();
+    const audio16k = (await oc.startRendering()).getChannelData(0);
+
+    if (!whisperPipe) {
+      const { pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1');
+      whisperPipe = await pipeline('automatic-speech-recognition', 'onnx-community/whisper-base_timestamped', {
+        dtype: 'q8', progress_callback: p => p.status === 'progress' && setStat('Downloading caption engine...', (p.progress || 0) / 100)
+      });
+    }
+    setStat('Writing captions...', 0.7);
+    const res = await whisperPipe(audio16k, { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 });
+    const words = [];
+    for (const ch of (res.chunks || [])) {
+      const [s, e] = ch.timestamp || [0, 0];
+      const last = words[words.length - 1];
+      if (last && last.n < 4 && (last.text.length + ch.text.length) < 26) { last.text += ch.text; last.end = e || last.end + 0.4; last.n++; }
+      else words.push({ text: ch.text.trim(), start: s || 0, end: e || (s + 0.9), n: 1 });
+    }
+    c.words = words;
+    updateClipInfo(); drawFrame();
+    setStat('Captions added to clip!', 1);
+  } catch (err) {
+    setStat(err?.message || 'Could not generate captions.', 0);
+  }
+  $('wsCapBtn').disabled = false;
+};
+
+async function exportClipList(list) {
+  if (!videoFile || !list.length) return;
+  $('saveBtn').disabled = $('saveAllBtn').disabled = true;
+  const W = +$('wsQuality').value || 1080, H = Math.round(W * 16 / 9);
+  const layout = $('wsLayout').value, posPct = +$('wsPos').value, hookText = $('wsHook').value.trim(), capStyle = $('wsCapStyle').value;
+  try {
+    const mb = await import('/mediabunny.mjs');
+    for (let idx = 0; idx < list.length; idx++) {
+      const c = list[idx];
+      setStat(`Rendering clip ${idx + 1} of ${list.length}...`, 0.05);
+      const input = new mb.Input({ source: new mb.BlobSource(videoFile), formats: mb.ALL_FORMATS });
+      const output = new mb.Output({ format: new mb.Mp4OutputFormat({ fastStart: 'in-memory' }), target: new mb.BufferTarget() });
+      const canvas = document.createElement('canvas'); canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+      const conv = await mb.Conversion.init({
+        input, output, tracks: 'primary',
+        trim: { start: c.start, end: c.end },
+        video: {
+          codec: 'avc', hardwareAcceleration: 'prefer-hardware', bitrate: W >= 1440 ? 12e6 : W >= 1080 ? 8e6 : 4.5e6, forceTranscode: true, processedWidth: W, processedHeight: H,
+          process: s => {
+            renderFrameTo(ctx, (dx, dy, dw, dh, rx, ry, rw, rh) => {
+              const sw = s.displayWidth, sh = s.displayHeight;
+              if (layout === 'cam') {
+                ctx.save(); ctx.beginPath(); ctx.rect(dx, dy, dw, dh); ctx.clip();
+                const sc = dw / rw;
+                s.draw(ctx, dx - rx * sc, dy - ry * sc, sw * sc, sh * sc);
+                ctx.restore();
+              } else {
+                s.draw(ctx, dx, dy, dw, dh);
+              }
+            }, s.displayWidth, s.displayHeight, W, H, layout, posPct, hookText, c.words, Math.max(0, s.timestamp - c.start), capStyle);
+            return canvas;
           }
-          if (hookText) {
-            const boxH = Math.round(H * 0.11);
-            ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, boxH);
-            ctx.fillStyle = '#0a0a0a';
-            ctx.font = '800 ' + Math.round(W * 0.055) + 'px Inter, system-ui, sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(hookText.slice(0, 48), W / 2, boxH / 2, W - Math.round(W * 0.09));
-          }
-          return canvas;
-        }
-      },
-      audio: { codec: 'aac', forceTranscode: true }
-    });
-    conv.onProgress = p => setStat('Rendering 9:16 MP4 clip...', p);
-    await conv.execute();
-    const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'nexra-yt-' + fmt(c.start).replace(/:/g, '-') + '.mp4';
-    a.click();
-    setStat('Clip saved!', 1);
+        },
+        audio: { codec: 'aac', forceTranscode: true }
+      });
+      conv.onProgress = p => setStat(`Rendering clip ${idx + 1} of ${list.length}...`, p);
+      await conv.execute();
+      const blob = new Blob([output.target.buffer], { type: 'video/mp4' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'nexra-yt-' + fmt(c.start).replace(/:/g, '-') + '.mp4';
+      a.click();
+    }
+    setStat(list.length > 1 ? `Saved all ${list.length} clips!` : 'Clip saved!', 1);
   } catch (err) {
     setStat(err?.message || 'Could not export clip in this browser. Try Chrome or Edge.', 0);
   }
-  $('saveBtn').disabled = false;
-};
+  $('saveBtn').disabled = $('saveAllBtn').disabled = false;
+}
+$('saveBtn').onclick = () => exportClipList([clips[sel]]);
+$('saveAllBtn').onclick = () => exportClipList(clips);
 
 $('ytPageForm').onsubmit = async e => {
   e.preventDefault();
