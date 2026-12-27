@@ -343,16 +343,18 @@ $('wsCapBtn').onclick = async () => {
   try {
     const mb = await import('/mediabunny.mjs');
     const inp = new mb.Input({ source: new mb.BlobSource(videoFile), formats: mb.ALL_FORMATS });
+    const firstTs = Math.max(0, await inp.getFirstTimestamp().catch(() => 0));
     const track = await inp.getPrimaryAudioTrack();
     if (!track) throw new Error('No audio track found for captions.');
     const parts = []; let rate = 0;
-    for await (const s of new mb.AudioSampleSink(track).samples(c.start, c.end)) {
+    for await (const s of new mb.AudioSampleSink(track).samples(c.start + firstTs, c.end + firstTs)) {
       rate = s.sampleRate;
       const f = new Float32Array(s.numberOfFrames);
       s.copyTo(f, { planeIndex: 0, format: 'f32-planar' });
       parts.push(f); s.close();
     }
     const totalLen = parts.reduce((n, a) => n + a.length, 0);
+    if (!rate || !totalLen) throw new Error('Could not read audio from this clip.');
     const merged = new Float32Array(totalLen);
     let off = 0; for (const p of parts) { merged.set(p, off); off += p.length; }
     const oc = new OfflineAudioContext(1, Math.ceil(totalLen * 16000 / rate), 16000);
